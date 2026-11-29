@@ -47,7 +47,7 @@ $cfZoneId = getenv('CLOUDFLARE_ZONE_ID') ?: '961f8ddb51678ec0ebe235c7c79ab7dc';
 $candidateEnvFiles = [
     __DIR__ . '/../.env.colormagic.admin',
     __DIR__ . '/../.env.colormagic',
-    __DIR__ . '/../Dashboard_App/.env'
+    __DIR__ . '/../../.env.colormagic'
 ];
 foreach ($candidateEnvFiles as $envFile) {
     if (file_exists($envFile)) {
