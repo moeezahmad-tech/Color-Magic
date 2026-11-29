@@ -20,7 +20,9 @@ if (!empty($origin) && str_contains($origin, 'workflow.techkreative.com')) {
     header('Access-Control-Max-Age: 86400');
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+if ($method === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
@@ -30,7 +32,7 @@ header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 
 // Reject non-POST requests with 405 Method Not Allowed (never a confusing 404)
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($method !== 'POST') {
     http_response_code(405);
     header('Allow: POST, OPTIONS');
     echo json_encode([
@@ -42,34 +44,51 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // ── 2. AUTHENTICATION & SECRET VALIDATION ────────────────────────────────────
-// Secret configured on server (never hardcoded in repo)
-$expectedKey = getenv('API_SECRET_KEY') ?: (getenv('COLORMAGIC_API_KEY') ?: '');
-$cfToken = getenv('CLOUDFLARE_API_TOKEN') ?: '';
-$cfZoneId = getenv('CLOUDFLARE_ZONE_ID') ?: '';
+if (!function_exists('cm_read_env_file')) {
+    function cm_read_env_file(string $filePath): array {
+        if (!file_exists($filePath) || !is_readable($filePath)) return [];
+        $data = [];
+        $lines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if ($lines === false) return [];
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || $line[0] === '#' || $line[0] === ';') continue;
+            if (strpos($line, '=') !== false) {
+                list($key, $val) = explode('=', $line, 2);
+                $key = trim($key);
+                $val = trim($val, " \t\n\r\0\x0B\"'");
+                $data[$key] = $val;
+            }
+        }
+        return $data;
+    }
+}
 
 $candidateEnvFiles = [
     __DIR__ . '/../../.env.colormagic',
-    __DIR__ . '/../.env.colormagic'
+    __DIR__ . '/../.env.colormagic',
+    dirname(__DIR__, 2) . '/.env.colormagic',
+    dirname(__DIR__) . '/.env.colormagic',
 ];
+
+$envData = [];
 foreach ($candidateEnvFiles as $envFile) {
     if (file_exists($envFile) && is_readable($envFile)) {
-        $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        foreach ($lines as $line) {
-            $line = trim($line);
-            if (str_starts_with($line, '#')) continue;
-            if (empty($expectedKey) && (str_starts_with($line, 'API_SECRET_KEY=') || str_starts_with($line, 'COLORMAGIC_API_KEY='))) {
-                $expectedKey = trim(substr($line, strpos($line, '=') + 1));
-            }
-            if (empty($cfToken) && str_starts_with($line, 'CLOUDFLARE_API_TOKEN=')) {
-                $cfToken = trim(substr($line, strlen('CLOUDFLARE_API_TOKEN=')));
-            }
-            if (empty($cfZoneId) && str_starts_with($line, 'CLOUDFLARE_ZONE_ID=')) {
-                $cfZoneId = trim(substr($line, strlen('CLOUDFLARE_ZONE_ID=')));
-            }
-        }
-        if (!empty($expectedKey)) break;
+        $envData = cm_read_env_file($envFile);
+        if (!empty($envData)) break;
     }
 }
+
+// Secret configured on server (never hardcoded in repo)
+$expectedKey = getenv('API_SECRET_KEY')
+    ?: (getenv('COLORMAGIC_API_KEY')
+    ?: ($envData['API_SECRET_KEY']
+    ?? ($envData['COLORMAGIC_API_KEY'] ?? '')));
+
+$cfToken = getenv('CLOUDFLARE_API_TOKEN') ?: ($envData['CLOUDFLARE_API_TOKEN'] ?? '');
+$cfZoneId = getenv('CLOUDFLARE_ZONE_ID') ?: ($envData['CLOUDFLARE_ZONE_ID'] ?? '');
+
+$expectedKey = trim((string)$expectedKey, " \t\n\r\0\x0B\"'");
 
 // Parse input payload
 $rawInput = file_get_contents('php://input');
