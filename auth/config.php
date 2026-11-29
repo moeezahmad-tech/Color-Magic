@@ -5,9 +5,7 @@ $env = !empty($cmEnv) ? $cmEnv : [];
 
 if (empty($env)) {
     foreach ([
-        __DIR__ . '/../../.env',
         __DIR__ . '/../../.env.colormagic',
-        __DIR__ . '/../.env',
         __DIR__ . '/../.env.colormagic'
     ] as $candidate) {
         if (file_exists($candidate) && is_readable($candidate)) {

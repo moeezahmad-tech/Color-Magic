@@ -42,12 +42,10 @@ class UserDb {
         $db   = getenv('DB_NAME') ?: (getenv('DB_DATABASE') ?: null);
         $port = getenv('DB_PORT') ?: null;
 
-        // Check in parent directory .env (or fallback to project root) if not in server environment
+        // Check in parent directory .env.colormagic (or fallback to project root) if not in server environment
         $env = [];
         foreach ([
-            __DIR__ . '/../../.env',
             __DIR__ . '/../../.env.colormagic',
-            __DIR__ . '/../.env',
             __DIR__ . '/../.env.colormagic'
         ] as $file) {
             if (file_exists($file) && is_readable($file)) {

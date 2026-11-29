@@ -45,9 +45,7 @@ $cfToken = getenv('CLOUDFLARE_API_TOKEN') ?: '';
 $cfZoneId = getenv('CLOUDFLARE_ZONE_ID') ?: '961f8ddb51678ec0ebe235c7c79ab7dc';
 
 $candidateEnvFiles = [
-    __DIR__ . '/../../.env',
     __DIR__ . '/../../.env.colormagic',
-    __DIR__ . '/../.env',
     __DIR__ . '/../.env.colormagic'
 ];
 foreach ($candidateEnvFiles as $envFile) {

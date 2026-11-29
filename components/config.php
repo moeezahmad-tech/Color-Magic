@@ -48,14 +48,12 @@ if (!function_exists('cm_read_env_file')) {
     }
 }
 
-// Load single environment configuration:
-// - Production: Single .env file in parent directory (__DIR__ . '/../../.env')
-// - Local dev / fallback: .env or .env.colormagic in project root
+// Load single environment configuration (.env.colormagic):
+// - Production: Single .env.colormagic file in parent directory (__DIR__ . '/../../.env.colormagic')
+// - Local dev / fallback: Located in project root (__DIR__ . '/../.env.colormagic')
 $envFile = null;
 foreach ([
-    __DIR__ . '/../../.env',
     __DIR__ . '/../../.env.colormagic',
-    __DIR__ . '/../.env',
     __DIR__ . '/../.env.colormagic',
 ] as $candidate) {
     if (file_exists($candidate) && is_readable($candidate)) {
