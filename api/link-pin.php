@@ -87,12 +87,16 @@ foreach ($candidateEnvFiles as $envFile) {
 }
 
 // Secret configured on server (never hardcoded in repo)
-$expectedKey = getenv('API_SECRET_KEY')
-    ?: (getenv('COLORMAGIC_API_KEY')
-    ?: ($envData['API_SECRET_KEY']
+$expectedKey = getenv('COLORMAGIC_API_KEY')
+    ?: (getenv('API_SECRET_KEY')
+    ?: ($_ENV['COLORMAGIC_API_KEY']
+    ?? ($_ENV['API_SECRET_KEY']
+    ?? ($_SERVER['COLORMAGIC_API_KEY']
+    ?? ($_SERVER['API_SECRET_KEY']
     ?? ($envData['COLORMAGIC_API_KEY']
+    ?? ($envData['API_SECRET_KEY']
     ?? ($envData['LINK_API_KEY']
-    ?? ($envData['PINTEREST_LINK_KEY'] ?? '')))));
+    ?? ($envData['PINTEREST_LINK_KEY'] ?? '')))))))));
 
 $cfToken = getenv('CLOUDFLARE_API_TOKEN') ?: ($envData['CLOUDFLARE_API_TOKEN'] ?? '');
 $cfZoneId = getenv('CLOUDFLARE_ZONE_ID') ?: ($envData['CLOUDFLARE_ZONE_ID'] ?? '');
@@ -103,7 +107,7 @@ if (empty($expectedKey)) {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error'   => 'Server misconfiguration: API_SECRET_KEY is not configured in server .env.colormagic.',
+        'error'   => 'Server misconfiguration: API_SECRET_KEY / COLORMAGIC_API_KEY is not configured in server environment or .env.colormagic.',
         'code'    => 500
     ], JSON_UNESCAPED_SLASHES);
     exit;
@@ -124,18 +128,51 @@ if (!is_array($body)) {
 }
 
 // Extract provided API key from headers or body
-$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+$authHeader = $_SERVER['HTTP_AUTHORIZATION']
+    ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+    ?? '');
+
+if (empty($authHeader) && function_exists('getallheaders')) {
+    $reqHeaders = getallheaders();
+    foreach ($reqHeaders as $hName => $hVal) {
+        if (strcasecmp($hName, 'authorization') === 0) {
+            $authHeader = (string)$hVal;
+            break;
+        }
+    }
+}
+
 $bearerToken = '';
 if (preg_match('/Bearer\s+(\S+)/i', $authHeader, $m)) {
     $bearerToken = $m[1];
 }
 
-$providedKey = $bearerToken
-    ?: ($_SERVER['HTTP_X_API_KEY'] ?? '')
-    ?: ($_SERVER['HTTP_COLORMAGIC_API_KEY'] ?? '')
-    ?: ($_SERVER['HTTP_X_COLORMAGIC_API_KEY'] ?? '')
-    ?: ($_SERVER['HTTP_API_KEY'] ?? '')
-    ?: ($body['api_key'] ?? ($body['apiKey'] ?? ($body['colormagic_api_key'] ?? '')));
+$headerApiKey = $_SERVER['HTTP_X_API_KEY']
+    ?? ($_SERVER['HTTP_COLORMAGIC_API_KEY']
+    ?? ($_SERVER['HTTP_X_COLORMAGIC_API_KEY']
+    ?? ($_SERVER['HTTP_API_KEY'] ?? '')));
+
+if (empty($headerApiKey) && function_exists('getallheaders')) {
+    $reqHeaders = getallheaders();
+    foreach ($reqHeaders as $hName => $hVal) {
+        $norm = strtolower(str_replace(['-', '_'], '', $hName));
+        if (in_array($norm, ['xapikey', 'colormagicapikey', 'xcolormagicapikey', 'apikey'], true)) {
+            $headerApiKey = (string)$hVal;
+            break;
+        }
+    }
+}
+
+$bodyApiKey = $body['api_key']
+    ?? ($body['apiKey']
+    ?? ($body['colormagic_api_key']
+    ?? ($body['colormagicApiKey']
+    ?? ($body['api_secret_key']
+    ?? ($body['key']
+    ?? ($body['secret'] ?? ''))))));
+
+$providedKey = trim((string)($bearerToken ?: ($headerApiKey ?: $bodyApiKey)));
+$providedKey = trim($providedKey, " \t\n\r\0\x0B\"'");
 
 if (empty($expectedKey) || empty($providedKey) || !hash_equals((string)$expectedKey, (string)$providedKey)) {
     http_response_code(401);
@@ -216,13 +253,13 @@ foreach ($itemsToProcess as $entry) {
     $pageUrlInput = trim((string)($entry['page_url'] ?? ($entry['link'] ?? ($entry['target_url'] ?? ''))));
     if (!empty($pageUrlInput)) {
         $parsedPath = parse_url($pageUrlInput, PHP_URL_PATH) ?: $pageUrlInput;
-        if (preg_match('#/palette/([^/?#]+)#i', $parsedPath, $m)) {
+        if (preg_match('~palette/([^/?#]+)~i', $parsedPath, $m)) {
             if (empty($type)) $type = 'palette';
             if (empty($id)) $id = urldecode($m[1]);
-        } elseif (preg_match('#/gradient/([^/?#]+)#i', $parsedPath, $m)) {
+        } elseif (preg_match('~gradient/([^/?#]+)~i', $parsedPath, $m)) {
             if (empty($type)) $type = 'gradient';
             if (empty($id)) $id = urldecode($m[1]);
-        } elseif (preg_match('#/color/([^/?#]+)#i', $parsedPath, $m)) {
+        } elseif (preg_match('~color/([^/?#]+)~i', $parsedPath, $m)) {
             if (empty($type)) $type = 'color';
             if (empty($id)) $id = urldecode($m[1]);
         }
@@ -323,8 +360,12 @@ foreach ($itemsToProcess as $entry) {
                 $c['pinterest_posted_at'] = $nowIso;
                 $colorsModified = true;
 
-                $pageUrl = "https://colormagic.techkreative.com/color/{$hex}";
+                $targetSlug = !empty($c['slug']) ? $c['slug'] : $hex;
+                $pageUrl = "https://colormagic.techkreative.com/color/{$targetSlug}";
                 $urlsToPurge[] = $pageUrl;
+                if ($targetSlug !== $hex) {
+                    $urlsToPurge[] = "https://colormagic.techkreative.com/color/{$hex}";
+                }
 
                 $processed[] = [
                     'type'     => 'color',

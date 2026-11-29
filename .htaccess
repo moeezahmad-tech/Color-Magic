@@ -1,6 +1,12 @@
 Options -MultiViews -Indexes
 RewriteEngine On
 
+# ── PASS AUTHORIZATION HEADER TO PHP (FASTCGI / APACHE) ───────────────────────
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+<IfModule mod_rewrite.c>
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+
 # ── WEBHOOK & API ROUTES: Directly handle without trailing-slash redirects ─────
 RewriteRule ^api/pinterest/link/?$ api/link-pin.php [L,QSA]
 RewriteRule ^api/link-pin/?$ api/link-pin.php [L,QSA]
