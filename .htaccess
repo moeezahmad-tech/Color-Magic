@@ -1,6 +1,10 @@
 Options -MultiViews -Indexes
 RewriteEngine On
 
+# ── WEBHOOK & API ROUTES: Directly handle without trailing-slash redirects ─────
+RewriteRule ^api/pinterest/link/?$ api/link-pin.php [L,QSA]
+RewriteRule ^api/link-pin/?$ api/link-pin.php [L,QSA]
+
 # ── SECURITY & SEO: Redirect /pages/... and extensions to clean HTTPS URLs ────
 # /pages/X.php → /X
 RewriteCond %{THE_REQUEST} \s/+pages/([^\s?]+)\.(php|html) [NC]
@@ -23,10 +27,6 @@ RewriteRule ^(.+)\.(php|html)$ https://%{HTTP_HOST}/$1 [R=301,L,NC]
 
 # Homepage
 RewriteRule ^$ pages/index.php [L]
-
-# ── WEBHOOK & API ROUTES ───────────────────────────────────────────────────
-RewriteRule ^api/pinterest/link/?$ api/link-pin.php [L,QSA]
-RewriteRule ^api/link-pin/?$ api/link-pin.php [L,QSA]
 
 # Custom routes
 # Hex route — exactly 6 hex chars (must come before slug rule)

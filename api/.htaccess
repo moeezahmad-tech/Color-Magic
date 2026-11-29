@@ -1,6 +1,8 @@
+Options -Indexes
+DirectorySlash Off
 RewriteEngine On
 RewriteBase /api/
 
-# Route Pinterest link-back webhook
+# Route Pinterest link-back webhook directly to link-pin.php without any redirects
 RewriteRule ^pinterest/link/?$ link-pin.php [L,QSA]
 RewriteRule ^link-pin/?$ link-pin.php [L,QSA]
