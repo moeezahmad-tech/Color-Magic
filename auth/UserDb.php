@@ -42,34 +42,18 @@ class UserDb {
         $db   = getenv('DB_NAME') ?: (getenv('DB_DATABASE') ?: null);
         $port = getenv('DB_PORT') ?: null;
 
-        // Check in candidate env files if not set in server environment
-        $baseFiles = [
-            __DIR__ . '/../../.env.colormagic', // Production parent directory
-            __DIR__ . '/../.env.colormagic',    // Project root
-            __DIR__ . '/../../.env',           // Fallback
-            __DIR__ . '/../.env'               // Fallback
-        ];
-        $localFiles = [
-            __DIR__ . '/../../.env.colormagic.local',
-            __DIR__ . '/../.env.colormagic.local',
-            __DIR__ . '/../.env.local'
-        ];
-
+        // Check in parent directory .env (or fallback to project root) if not in server environment
         $env = [];
-        foreach ($baseFiles as $file) {
-            if (file_exists($file)) {
+        foreach ([
+            __DIR__ . '/../../.env',
+            __DIR__ . '/../../.env.colormagic',
+            __DIR__ . '/../.env',
+            __DIR__ . '/../.env.colormagic'
+        ] as $file) {
+            if (file_exists($file) && is_readable($file)) {
                 $parsed = self::parseEnv($file);
                 if (!empty($parsed)) {
-                    $env = array_merge($env, $parsed);
-                    break;
-                }
-            }
-        }
-        foreach ($localFiles as $file) {
-            if (file_exists($file)) {
-                $parsed = self::parseEnv($file);
-                if (!empty($parsed)) {
-                    $env = array_merge($env, $parsed);
+                    $env = $parsed;
                     break;
                 }
             }

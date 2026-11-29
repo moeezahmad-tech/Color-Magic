@@ -48,55 +48,25 @@ if (!function_exists('cm_read_env_file')) {
     }
 }
 
-// Load environment configuration:
-// - On production: .env.colormagic is located in the parent directory (__DIR__ . '/../../.env.colormagic')
-// - In local dev: both .env.colormagic and .env.colormagic.local exist in project root; .env.colormagic.local takes precedence.
-$cmBaseCandidates = [
-    __DIR__ . '/../../.env.colormagic', // Production parent directory
-    __DIR__ . '/../.env.colormagic',    // Project root
-    __DIR__ . '/../../.env',           // Fallback
-    __DIR__ . '/../.env',              // Fallback
-    __DIR__ . '/../.env.api.colormagic' // Legacy fallback
-];
-
-$cmLocalCandidates = [
-    __DIR__ . '/../../.env.colormagic.local', // Local parent directory
-    __DIR__ . '/../.env.colormagic.local',    // Local project root
-    __DIR__ . '/../.env.local'                // Legacy fallback
-];
-
-$cmAdminCandidates = [
-    __DIR__ . '/../../.env.colormagic.admin', // Production admin configuration
-    __DIR__ . '/../.env.colormagic.admin',    // Project root admin configuration
-];
-
-$cmEnv = [];
-
-// 1. Load base/production configuration
-foreach ($cmBaseCandidates as $file) {
-    if (file_exists($file) && is_readable($file)) {
-        $cmEnv = array_merge($cmEnv, cm_read_env_file($file));
+// Load single environment configuration:
+// - Production: Single .env file in parent directory (__DIR__ . '/../../.env')
+// - Local dev / fallback: .env or .env.colormagic in project root
+$envFile = null;
+foreach ([
+    __DIR__ . '/../../.env',
+    __DIR__ . '/../../.env.colormagic',
+    __DIR__ . '/../.env',
+    __DIR__ . '/../.env.colormagic',
+] as $candidate) {
+    if (file_exists($candidate) && is_readable($candidate)) {
+        $envFile = $candidate;
         break;
     }
 }
 
-// 2. Overlay admin configuration (if present)
-foreach ($cmAdminCandidates as $file) {
-    if (file_exists($file) && is_readable($file)) {
-        $cmEnv = array_merge($cmEnv, cm_read_env_file($file));
-        break;
-    }
-}
+$cmEnv = $envFile ? cm_read_env_file($envFile) : [];
 
-// 3. Overlay local development configuration (if present)
-foreach ($cmLocalCandidates as $file) {
-    if (file_exists($file) && is_readable($file)) {
-        $cmEnv = array_merge($cmEnv, cm_read_env_file($file));
-        break;
-    }
-}
-
-// 3. Populate process environment and $_ENV
+// Populate process environment and $_ENV
 foreach ($cmEnv as $k => $v) {
     putenv("{$k}={$v}");
     $_ENV[$k] = $v;

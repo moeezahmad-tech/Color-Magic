@@ -45,12 +45,13 @@ $cfToken = getenv('CLOUDFLARE_API_TOKEN') ?: '';
 $cfZoneId = getenv('CLOUDFLARE_ZONE_ID') ?: '961f8ddb51678ec0ebe235c7c79ab7dc';
 
 $candidateEnvFiles = [
-    __DIR__ . '/../.env.colormagic.admin',
-    __DIR__ . '/../.env.colormagic',
-    __DIR__ . '/../../.env.colormagic'
+    __DIR__ . '/../../.env',
+    __DIR__ . '/../../.env.colormagic',
+    __DIR__ . '/../.env',
+    __DIR__ . '/../.env.colormagic'
 ];
 foreach ($candidateEnvFiles as $envFile) {
-    if (file_exists($envFile)) {
+    if (file_exists($envFile) && is_readable($envFile)) {
         $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         foreach ($lines as $line) {
             $line = trim($line);
@@ -65,6 +66,7 @@ foreach ($candidateEnvFiles as $envFile) {
                 $cfZoneId = trim(substr($line, strlen('CLOUDFLARE_ZONE_ID=')));
             }
         }
+        break;
     }
 }
 
