@@ -1,0 +1,6 @@
+RewriteEngine On
+RewriteBase /api/
+
+# Route Pinterest link-back webhook
+RewriteRule ^pinterest/link/?$ link-pin.php [L,QSA]
+RewriteRule ^link-pin/?$ link-pin.php [L,QSA]
