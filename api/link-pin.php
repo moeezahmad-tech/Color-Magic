@@ -273,6 +273,7 @@ foreach ($itemsToProcess as $entry) {
 
                 $processed[] = [
                     'type'     => 'color',
+                    'id'       => strtoupper($hex),
                     'hex'      => strtoupper($hex),
                     'name'     => $c['name'] ?? ('#' . strtoupper($hex)),
                     'pin_id'   => $cleanPinId,
