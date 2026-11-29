@@ -68,38 +68,6 @@ foreach ($candidateEnvFiles as $envFile) {
     }
 }
 
-// Check authorization header or X-Api-Key
-$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-$bearerToken = '';
-if (preg_match('/Bearer\s+(\S+)/i', $authHeader, $m)) {
-    $bearerToken = $m[1];
-}
-$apiKeyHeader = $_SERVER['HTTP_X_API_KEY'] ?? '';
-
-$providedKey = $bearerToken ?: $apiKeyHeader;
-$hasValidKey = !empty($providedKey) && hash_equals($expectedKey, $providedKey);
-
-// Enforce that call must either have the valid key OR originate from workflow.techkreative.com with key
-if (!$hasValidKey && !$isFromWorkflowDomain) {
-    http_response_code(403);
-    echo json_encode([
-        'success' => false,
-        'error'   => 'Access denied. Endpoint is restricted to workflow.techkreative.com with a valid API key.',
-        'code'    => 403
-    ]);
-    exit;
-}
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode([
-        'success' => false,
-        'error'   => 'Method not allowed. Use POST.',
-        'code'    => 405
-    ]);
-    exit;
-}
-
 // ── 3. PARSE INCOMING PAYLOAD ───────────────────────────────────────────────
 $rawInput = file_get_contents('php://input');
 $body = json_decode((string)$rawInput, true);
@@ -110,6 +78,33 @@ if (!is_array($body)) {
         'success' => false,
         'error'   => 'Invalid JSON payload.',
         'code'    => 400
+    ]);
+    exit;
+}
+
+// Check authorization header, X-Api-Key, ColorMagic-Api-Key, or body parameter
+$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+$bearerToken = '';
+if (preg_match('/Bearer\s+(\S+)/i', $authHeader, $m)) {
+    $bearerToken = $m[1];
+}
+
+$providedKey = $bearerToken
+    ?: ($_SERVER['HTTP_X_API_KEY'] ?? '')
+    ?: ($_SERVER['HTTP_COLORMAGIC_API_KEY'] ?? '')
+    ?: ($_SERVER['HTTP_X_COLORMAGIC_API_KEY'] ?? '')
+    ?: ($_SERVER['HTTP_API_KEY'] ?? '')
+    ?: ($body['api_key'] ?? ($body['apiKey'] ?? ($body['colormagic_api_key'] ?? '')));
+
+$hasValidKey = !empty($providedKey) && hash_equals($expectedKey, (string)$providedKey);
+
+// Enforce that call must either have the valid key OR originate from workflow.techkreative.com with key
+if (!$hasValidKey && !$isFromWorkflowDomain) {
+    http_response_code(403);
+    echo json_encode([
+        'success' => false,
+        'error'   => 'Access denied. Endpoint is restricted to workflow.techkreative.com with a valid API key.',
+        'code'    => 403
     ]);
     exit;
 }
@@ -171,8 +166,25 @@ foreach ($itemsToProcess as $entry) {
     if (!is_array($entry)) continue;
 
     $type = strtolower(trim((string)($entry['type'] ?? '')));
-    $id = trim((string)($entry['id'] ?? $entry['slug'] ?? $entry['hex'] ?? ''));
-    $pinIdRaw = $entry['pin_id'] ?? $entry['pin_url'] ?? $entry['url'] ?? '';
+    $id = trim((string)($entry['id'] ?? $entry['slug'] ?? $entry['hex'] ?? $entry['palette_id'] ?? $entry['palette'] ?? ''));
+    $pinIdRaw = $entry['pin_id'] ?? $entry['pinId'] ?? $entry['pinterest_pin_id'] ?? $entry['pin_url'] ?? $entry['pinUrl'] ?? $entry['url'] ?? '';
+
+    // If id or type is missing, extract from `link` or `target_url` or `page_url`
+    $linkUrl = $entry['link'] ?? ($entry['page_url'] ?? ($entry['target_url'] ?? ''));
+    if (!empty($linkUrl)) {
+        $parsedPath = parse_url($linkUrl, PHP_URL_PATH) ?: $linkUrl;
+        if (preg_match('#/palette/([^/?#]+)#i', $parsedPath, $m)) {
+            if (empty($type)) $type = 'palette';
+            if (empty($id)) $id = urldecode($m[1]);
+        } elseif (preg_match('#/gradient/([^/?#]+)#i', $parsedPath, $m)) {
+            if (empty($type)) $type = 'gradient';
+            if (empty($id)) $id = urldecode($m[1]);
+        } elseif (preg_match('#/color/([^/?#]+)#i', $parsedPath, $m)) {
+            if (empty($type)) $type = 'color';
+            if (empty($id)) $id = urldecode($m[1]);
+        }
+    }
+
     $cleanPinId = extractPinId($pinIdRaw);
 
     if (empty($id) || empty($cleanPinId)) {
