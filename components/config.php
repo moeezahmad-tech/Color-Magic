@@ -102,11 +102,10 @@ foreach ($cmEnv as $k => $v) {
     $_ENV[$k] = $v;
 }
 
-// Extract API_BASE_URL
-$apiBaseUrl = $cmEnv['API_BASE_URL'] ?? ($cmEnv['API_URL'] ?? ($cmEnv['COLORMAGIC_API_URL'] ?? ''));
+// Extract API_BASE_URL (defaults to local relative path /api)
+$apiBaseUrl = $cmEnv['API_BASE_URL'] ?? ($cmEnv['API_URL'] ?? ($cmEnv['COLORMAGIC_API_URL'] ?? ($base . '/api')));
 if (empty($apiBaseUrl)) {
-    // Default to production API URL for all environments (local & live)
-    $apiBaseUrl = 'https://colormagic-api.techkreative.com';
+    $apiBaseUrl = $base . '/api';
 }
 
 if (!headers_sent()) {
