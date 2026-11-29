@@ -287,5 +287,104 @@ router.post('/batch/pinterest', async (req, res) => {
   }
 });
 
+// ── MANUAL LINK / SYNC PINTEREST PIN ────────────────────────────────────────
+// Updates data files so the "View on Pinterest" button renders on the live site
+router.post('/link-pin', async (req, res) => {
+  try {
+    const { type, id, pin_id, pin_url } = req.body;
+    if (!type || !id || (!pin_id && !pin_url)) {
+      return res.status(400).json({
+        success: false,
+        error: 'type (palette|gradient|color), id, and pin_id (or pin_url) are required'
+      });
+    }
+
+    // Extract raw numeric ID if full Pinterest URL was provided
+    let cleanPinId = (pin_id || '').toString().trim();
+    if (!cleanPinId && pin_url) {
+      const match = pin_url.match(/pin\/(\d+)/);
+      cleanPinId = match ? match[1] : pin_url.trim();
+    } else if (cleanPinId.includes('pinterest.com/pin/')) {
+      const match = cleanPinId.match(/pin\/(\d+)/);
+      if (match) cleanPinId = match[1];
+    }
+
+    const updates = {
+      uploaded: true,
+      pinterest_pin_id: cleanPinId,
+      pinterest_posted_at: new Date().toISOString()
+    };
+
+    let updatedItem = null;
+    if (type === 'palette') {
+      updatedItem = await dataService.updatePalette(id, updates);
+    } else if (type === 'gradient') {
+      updatedItem = await dataService.updateGradient(id, updates);
+    } else if (type === 'color') {
+      updatedItem = await dataService.updateColor(id, updates);
+    } else {
+      return res.status(400).json({ success: false, error: `Invalid type '${type}'` });
+    }
+
+    if (!updatedItem) {
+      return res.status(404).json({ success: false, error: `Item '${id}' not found` });
+    }
+
+    res.json({
+      success: true,
+      message: `Successfully linked Pinterest pin to ${type} ${id}`,
+      item: updatedItem
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ── BATCH LINK MULTIPLE PINS AT ONCE ────────────────────────────────────────
+router.post('/link-pins-batch', async (req, res) => {
+  try {
+    const { items } = req.body;
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ success: false, error: 'items array is required' });
+    }
+
+    const results = [];
+    for (const entry of items) {
+      const { type, id, pin_id, pin_url } = entry;
+      if (!type || !id || (!pin_id && !pin_url)) continue;
+
+      let cleanPinId = (pin_id || '').toString().trim();
+      if (!cleanPinId && pin_url) {
+        const match = pin_url.match(/pin\/(\d+)/);
+        cleanPinId = match ? match[1] : pin_url.trim();
+      } else if (cleanPinId.includes('pinterest.com/pin/')) {
+        const match = cleanPinId.match(/pin\/(\d+)/);
+        if (match) cleanPinId = match[1];
+      }
+
+      const updates = {
+        uploaded: true,
+        pinterest_pin_id: cleanPinId,
+        pinterest_posted_at: new Date().toISOString()
+      };
+
+      let updated = null;
+      if (type === 'palette') {
+        updated = await dataService.updatePalette(id, updates);
+      } else if (type === 'gradient') {
+        updated = await dataService.updateGradient(id, updates);
+      } else if (type === 'color') {
+        updated = await dataService.updateColor(id, updates);
+      }
+
+      results.push({ id, type, success: !!updated, pin_id: cleanPinId });
+    }
+
+    res.json({ success: true, processed: results.length, results });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 module.exports = router;
 
