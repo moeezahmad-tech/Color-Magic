@@ -69,13 +69,20 @@ $candidateEnvFiles = [
     __DIR__ . '/../.env.colormagic',
     dirname(__DIR__, 2) . '/.env.colormagic',
     dirname(__DIR__) . '/.env.colormagic',
+    dirname(__DIR__, 3) . '/.env.colormagic',
+    (isset($_SERVER['DOCUMENT_ROOT']) ? rtrim((string)$_SERVER['DOCUMENT_ROOT'], '/\\') . '/../.env.colormagic' : ''),
+    (isset($_SERVER['DOCUMENT_ROOT']) ? rtrim((string)$_SERVER['DOCUMENT_ROOT'], '/\\') . '/.env.colormagic' : ''),
 ];
 
 $envData = [];
+$foundEnvFile = null;
 foreach ($candidateEnvFiles as $envFile) {
-    if (file_exists($envFile) && is_readable($envFile)) {
+    if (!empty($envFile) && file_exists($envFile) && is_readable($envFile)) {
         $envData = cm_read_env_file($envFile);
-        if (!empty($envData)) break;
+        if (!empty($envData)) {
+            $foundEnvFile = $envFile;
+            break;
+        }
     }
 }
 
@@ -83,12 +90,24 @@ foreach ($candidateEnvFiles as $envFile) {
 $expectedKey = getenv('API_SECRET_KEY')
     ?: (getenv('COLORMAGIC_API_KEY')
     ?: ($envData['API_SECRET_KEY']
-    ?? ($envData['COLORMAGIC_API_KEY'] ?? '')));
+    ?? ($envData['COLORMAGIC_API_KEY']
+    ?? ($envData['LINK_API_KEY']
+    ?? ($envData['PINTEREST_LINK_KEY'] ?? '')))));
 
 $cfToken = getenv('CLOUDFLARE_API_TOKEN') ?: ($envData['CLOUDFLARE_API_TOKEN'] ?? '');
 $cfZoneId = getenv('CLOUDFLARE_ZONE_ID') ?: ($envData['CLOUDFLARE_ZONE_ID'] ?? '');
 
 $expectedKey = trim((string)$expectedKey, " \t\n\r\0\x0B\"'");
+
+if (empty($expectedKey)) {
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'error'   => 'Server misconfiguration: API_SECRET_KEY is not configured in server .env.colormagic.',
+        'code'    => 500
+    ], JSON_UNESCAPED_SLASHES);
+    exit;
+}
 
 // Parse input payload
 $rawInput = file_get_contents('php://input');
