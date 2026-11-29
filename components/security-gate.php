@@ -33,7 +33,7 @@ if (!function_exists('cm_get_ip_subnet')) {
 
 if (!function_exists('cm_get_security_secret')) {
     function cm_get_security_secret(): string {
-        return getenv('API_SECRET_KEY') ?: 'colormagic_sec_live_9a7b2c4e8f1d3e6a';
+        return (string)(getenv('API_SECRET_KEY') ?: ($_ENV['API_SECRET_KEY'] ?? ''));
     }
 }
 

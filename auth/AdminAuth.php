@@ -15,11 +15,7 @@ class AdminAuth {
      * Retrieve the secret signing key for JWT HMAC-SHA256
      */
     private static function getSecretKey(): string {
-        $key = getenv('API_SECRET_KEY') ?: ($_ENV['API_SECRET_KEY'] ?? '');
-        if (empty($key)) {
-            $key = 'colormagic_sec_live_9a7b2c4e8f1d3e6a';
-        }
-        return $key;
+        return (string)(getenv('API_SECRET_KEY') ?: ($_ENV['API_SECRET_KEY'] ?? ''));
     }
 
     /**

@@ -1,31 +1,22 @@
 <?php
 /**
- * Color Magic - Pinterest Pin Live Invalidation & Webhook Gateway
+ * Color Magic - Pinterest Pin Live Invalidation & Link-Back Webhook
  *
  * Endpoint: POST /api/pinterest/link (or /api/link-pin)
  * Accepts notifications from workflow.techkreative.com when a Pin is published.
  * Updates data/palettes.json, data/gradients.json, or data/color-names.json,
- * and immediately invalidates the Cloudflare Edge Cache for the affected page.
+ * and purges the Cloudflare Edge Cache for the affected page.
  */
 
 declare(strict_types=1);
 
-// ── 1. CORS & DOMAIN VERIFICATION ───────────────────────────────────────────
+// ── 1. METHOD & CORS GATE ───────────────────────────────────────────────────
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$referer = $_SERVER['HTTP_REFERER'] ?? '';
-$workflowSource = $_SERVER['HTTP_X_WORKFLOW_SOURCE'] ?? '';
 
-$isFromWorkflowDomain = (
-    (!empty($origin) && str_contains($origin, 'workflow.techkreative.com')) ||
-    (!empty($referer) && str_contains($referer, 'workflow.techkreative.com')) ||
-    (!empty($workflowSource) && str_contains($workflowSource, 'workflow.techkreative.com'))
-);
-
-// Allow CORS for workflow.techkreative.com
 if (!empty($origin) && str_contains($origin, 'workflow.techkreative.com')) {
     header("Access-Control-Allow-Origin: $origin");
     header('Access-Control-Allow-Methods: POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Api-Key, X-Workflow-Source');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Api-Key, ColorMagic-Api-Key, X-ColorMagic-Api-Key, X-Workflow-Source');
     header('Access-Control-Max-Age: 86400');
 }
 
@@ -38,11 +29,23 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 
-// ── 2. AUTHENTICATION & SECURITY GATE ───────────────────────────────────────
-// Read secret key from env candidate files or default
-$expectedKey = getenv('API_SECRET_KEY') ?: 'colormagic_sec_live_9a7b2c4e8f1d3e6a';
+// Reject non-POST requests with 405 Method Not Allowed (never a confusing 404)
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST, OPTIONS');
+    echo json_encode([
+        'success' => false,
+        'error'   => 'Method Not Allowed. Use POST.',
+        'code'    => 405
+    ], JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+// ── 2. AUTHENTICATION & SECRET VALIDATION ────────────────────────────────────
+// Secret configured on server (never hardcoded in repo)
+$expectedKey = getenv('API_SECRET_KEY') ?: (getenv('COLORMAGIC_API_KEY') ?: '');
 $cfToken = getenv('CLOUDFLARE_API_TOKEN') ?: '';
-$cfZoneId = getenv('CLOUDFLARE_ZONE_ID') ?: '961f8ddb51678ec0ebe235c7c79ab7dc';
+$cfZoneId = getenv('CLOUDFLARE_ZONE_ID') ?: '';
 
 $candidateEnvFiles = [
     __DIR__ . '/../../.env.colormagic',
@@ -54,21 +57,21 @@ foreach ($candidateEnvFiles as $envFile) {
         foreach ($lines as $line) {
             $line = trim($line);
             if (str_starts_with($line, '#')) continue;
-            if (str_starts_with($line, 'API_SECRET_KEY=')) {
-                $expectedKey = trim(substr($line, strlen('API_SECRET_KEY=')));
+            if (empty($expectedKey) && (str_starts_with($line, 'API_SECRET_KEY=') || str_starts_with($line, 'COLORMAGIC_API_KEY='))) {
+                $expectedKey = trim(substr($line, strpos($line, '=') + 1));
             }
-            if (str_starts_with($line, 'CLOUDFLARE_API_TOKEN=')) {
+            if (empty($cfToken) && str_starts_with($line, 'CLOUDFLARE_API_TOKEN=')) {
                 $cfToken = trim(substr($line, strlen('CLOUDFLARE_API_TOKEN=')));
             }
-            if (str_starts_with($line, 'CLOUDFLARE_ZONE_ID=')) {
+            if (empty($cfZoneId) && str_starts_with($line, 'CLOUDFLARE_ZONE_ID=')) {
                 $cfZoneId = trim(substr($line, strlen('CLOUDFLARE_ZONE_ID=')));
             }
         }
-        break;
+        if (!empty($expectedKey)) break;
     }
 }
 
-// ── 3. PARSE INCOMING PAYLOAD ───────────────────────────────────────────────
+// Parse input payload
 $rawInput = file_get_contents('php://input');
 $body = json_decode((string)$rawInput, true);
 
@@ -78,11 +81,11 @@ if (!is_array($body)) {
         'success' => false,
         'error'   => 'Invalid JSON payload.',
         'code'    => 400
-    ]);
+    ], JSON_UNESCAPED_SLASHES);
     exit;
 }
 
-// Check authorization header, X-Api-Key, ColorMagic-Api-Key, or body parameter
+// Extract provided API key from headers or body
 $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 $bearerToken = '';
 if (preg_match('/Bearer\s+(\S+)/i', $authHeader, $m)) {
@@ -96,20 +99,23 @@ $providedKey = $bearerToken
     ?: ($_SERVER['HTTP_API_KEY'] ?? '')
     ?: ($body['api_key'] ?? ($body['apiKey'] ?? ($body['colormagic_api_key'] ?? '')));
 
-$hasValidKey = !empty($providedKey) && hash_equals($expectedKey, (string)$providedKey);
-
-// Enforce that call must either have the valid key OR originate from workflow.techkreative.com with key
-if (!$hasValidKey && !$isFromWorkflowDomain) {
-    http_response_code(403);
+if (empty($expectedKey) || empty($providedKey) || !hash_equals((string)$expectedKey, (string)$providedKey)) {
+    http_response_code(401);
     echo json_encode([
         'success' => false,
-        'error'   => 'Access denied. Endpoint is restricted to workflow.techkreative.com with a valid API key.',
-        'code'    => 403
-    ]);
+        'error'   => 'Unauthorized: Invalid or missing API secret key.',
+        'code'    => 401
+    ], JSON_UNESCAPED_SLASHES);
     exit;
 }
 
-// Helper to extract clean numeric Pin ID from URL or raw ID
+// ── 3. HELPERS ───────────────────────────────────────────────────────────────
+if (!function_exists('slugify')) {
+    function slugify(string $text): string {
+        return trim(preg_replace('/[^a-z0-9]+/i', '-', strtolower($text)), '-');
+    }
+}
+
 function extractPinId(mixed $raw): ?string {
     if (empty($raw)) return null;
     $str = trim((string)$raw);
@@ -122,7 +128,6 @@ function extractPinId(mixed $raw): ?string {
     return $str;
 }
 
-// Helper to purge Cloudflare URL
 function purgeCloudflareUrls(array $urls, string $zoneId, string $token): bool {
     if (empty($urls) || empty($zoneId) || empty($token)) return false;
     $ch = curl_init("https://api.cloudflare.com/client/v4/zones/{$zoneId}/purge_cache");
@@ -142,7 +147,7 @@ function purgeCloudflareUrls(array $urls, string $zoneId, string $token): bool {
     return ($status >= 200 && $status < 300);
 }
 
-// Support single item or multiple items in `items` array
+// ── 4. PROCESS ITEMS ─────────────────────────────────────────────────────────
 $itemsToProcess = isset($body['items']) && is_array($body['items']) ? $body['items'] : [$body];
 $processed = [];
 $urlsToPurge = [];
@@ -153,7 +158,6 @@ $palettesFile = $dataDir . '/palettes.json';
 $gradientsFile = $dataDir . '/gradients.json';
 $colorsFile = $dataDir . '/color-names.json';
 
-// In-memory file cache for multiple updates
 $palettes = file_exists($palettesFile) ? json_decode(file_get_contents($palettesFile), true) : null;
 $gradients = file_exists($gradientsFile) ? json_decode(file_get_contents($gradientsFile), true) : null;
 $colors = file_exists($colorsFile) ? json_decode(file_get_contents($colorsFile), true) : null;
@@ -166,13 +170,14 @@ foreach ($itemsToProcess as $entry) {
     if (!is_array($entry)) continue;
 
     $type = strtolower(trim((string)($entry['type'] ?? '')));
-    $id = trim((string)($entry['id'] ?? $entry['slug'] ?? $entry['hex'] ?? $entry['palette_id'] ?? $entry['palette'] ?? ''));
-    $pinIdRaw = $entry['pin_id'] ?? $entry['pinId'] ?? $entry['pinterest_pin_id'] ?? $entry['pin_url'] ?? $entry['pinUrl'] ?? $entry['url'] ?? '';
+    $id = trim((string)($entry['id'] ?? ($entry['slug'] ?? ($entry['code'] ?? ($entry['hex'] ?? ($entry['palette_id'] ?? ($entry['palette'] ?? '')))))));
+    $pinIdRaw = $entry['pin_id'] ?? ($entry['pinId'] ?? ($entry['pinterest_pin_id'] ?? ($entry['pin_url'] ?? ($entry['pinUrl'] ?? ($entry['url'] ?? '')))));
+    $cleanPinId = extractPinId($pinIdRaw);
 
-    // If id or type is missing, extract from `link` or `target_url` or `page_url`
-    $linkUrl = $entry['link'] ?? ($entry['page_url'] ?? ($entry['target_url'] ?? ''));
-    if (!empty($linkUrl)) {
-        $parsedPath = parse_url($linkUrl, PHP_URL_PATH) ?: $linkUrl;
+    // Smart URL parsing from page_url, link, or target_url
+    $pageUrlInput = trim((string)($entry['page_url'] ?? ($entry['link'] ?? ($entry['target_url'] ?? ''))));
+    if (!empty($pageUrlInput)) {
+        $parsedPath = parse_url($pageUrlInput, PHP_URL_PATH) ?: $pageUrlInput;
         if (preg_match('#/palette/([^/?#]+)#i', $parsedPath, $m)) {
             if (empty($type)) $type = 'palette';
             if (empty($id)) $id = urldecode($m[1]);
@@ -185,36 +190,35 @@ foreach ($itemsToProcess as $entry) {
         }
     }
 
-    $cleanPinId = extractPinId($pinIdRaw);
-
     if (empty($id) || empty($cleanPinId)) {
         continue;
     }
 
-    // Auto-detect type if not provided
+    $pinUrl = !empty($entry['pin_url']) ? trim((string)$entry['pin_url']) : "https://www.pinterest.com/pin/{$cleanPinId}/";
+
+    // Auto-detect type if still empty
     if (empty($type)) {
         if (str_starts_with($id, 'palette_')) $type = 'palette';
-        elseif (str_starts_with($id, 'gradient_') || str_starts_with($id, 'mesh_')) $type = 'gradient';
+        elseif (str_starts_with($id, 'gradient_') || str_starts_with($id, 'mesh_') || str_starts_with($id, 'wg_')) $type = 'gradient';
         elseif (preg_match('/^[a-f0-9]{6}$/i', $id)) $type = 'color';
         else $type = 'palette';
     }
 
-    // ── 3A. PALETTES ────────────────────────────────────────────────────────
+    // ── 4A. PALETTES ────────────────────────────────────────────────────────
     if (($type === 'palette' || $type === 'palettes') && is_array($palettes)) {
-        $cleanSearch = trim(preg_replace('/[^a-z0-9]+/i', '-', strtolower($id)), '-');
-        $matched = false;
+        $cleanSearch = slugify($id);
 
         foreach ($palettes as &$p) {
             $pId = (string)($p['id'] ?? '');
             $name = (string)($p['name'] ?? '');
-            $pSlug = trim(preg_replace('/[^a-z0-9]+/i', '-', strtolower($name)), '-');
+            $pSlug = slugify($name);
 
             if ($pId === $id || $pId === 'palette_' . $id || $pSlug === $cleanSearch || strcasecmp($name, $id) === 0) {
                 $p['uploaded'] = true;
                 $p['pinterest_pin_id'] = $cleanPinId;
+                $p['pinterest_pin_url'] = $pinUrl;
                 $p['pinterest_posted_at'] = $nowIso;
                 $palettesModified = true;
-                $matched = true;
 
                 $targetSlug = $p['slug'] ?? $pSlug;
                 $pageUrl = "https://colormagic.techkreative.com/palette/{$targetSlug}";
@@ -225,7 +229,7 @@ foreach ($itemsToProcess as $entry) {
                     'id'       => $pId,
                     'name'     => $name,
                     'pin_id'   => $cleanPinId,
-                    'pin_url'  => "https://www.pinterest.com/pin/{$cleanPinId}/",
+                    'pin_url'  => $pinUrl,
                     'page_url' => $pageUrl
                 ];
                 break;
@@ -233,20 +237,21 @@ foreach ($itemsToProcess as $entry) {
         }
     }
 
-    // ── 3B. GRADIENTS ───────────────────────────────────────────────────────
+    // ── 4B. GRADIENTS ───────────────────────────────────────────────────────
     elseif (($type === 'gradient' || $type === 'gradients') && is_array($gradients)) {
-        $matched = false;
+        $cleanSearch = slugify($id);
 
         foreach ($gradients as &$g) {
             $gId = (string)($g['id'] ?? '');
             $gName = (string)($g['name'] ?? '');
+            $gSlug = slugify($gName);
 
-            if ($gId === $id || $gId === 'gradient_' . $id || strcasecmp($gName, $id) === 0) {
+            if ($gId === $id || $gId === 'gradient_' . $id || $gSlug === $cleanSearch || strcasecmp($gName, $id) === 0) {
                 $g['uploaded'] = true;
                 $g['pinterest_pin_id'] = $cleanPinId;
+                $g['pinterest_pin_url'] = $pinUrl;
                 $g['pinterest_posted_at'] = $nowIso;
                 $gradientsModified = true;
-                $matched = true;
 
                 $pageUrl = "https://colormagic.techkreative.com/gradient/{$gId}";
                 $urlsToPurge[] = $pageUrl;
@@ -256,7 +261,7 @@ foreach ($itemsToProcess as $entry) {
                     'id'       => $gId,
                     'name'     => $gName,
                     'pin_id'   => $cleanPinId,
-                    'pin_url'  => "https://www.pinterest.com/pin/{$cleanPinId}/",
+                    'pin_url'  => $pinUrl,
                     'page_url' => $pageUrl
                 ];
                 break;
@@ -264,21 +269,21 @@ foreach ($itemsToProcess as $entry) {
         }
     }
 
-    // ── 3C. COLORS ──────────────────────────────────────────────────────────
+    // ── 4C. COLORS ──────────────────────────────────────────────────────────
     elseif (($type === 'color' || $type === 'colors') && is_array($colors)) {
         $cleanHex = strtolower(ltrim($id, '#'));
-        $matched = false;
+        $cleanSearch = slugify($id);
 
         foreach ($colors as $k => &$c) {
             $hex = strtolower((string)($c['hex'] ?? $k));
             $slug = strtolower((string)($c['slug'] ?? ''));
 
-            if ($hex === $cleanHex || $slug === $cleanHex) {
+            if ($hex === $cleanHex || $slug === $cleanHex || $slug === $cleanSearch || strcasecmp((string)($c['name'] ?? ''), $id) === 0) {
                 $c['uploaded'] = true;
                 $c['pinterest_pin_id'] = $cleanPinId;
+                $c['pinterest_pin_url'] = $pinUrl;
                 $c['pinterest_posted_at'] = $nowIso;
                 $colorsModified = true;
-                $matched = true;
 
                 $pageUrl = "https://colormagic.techkreative.com/color/{$hex}";
                 $urlsToPurge[] = $pageUrl;
@@ -289,7 +294,7 @@ foreach ($itemsToProcess as $entry) {
                     'hex'      => strtoupper($hex),
                     'name'     => $c['name'] ?? ('#' . strtoupper($hex)),
                     'pin_id'   => $cleanPinId,
-                    'pin_url'  => "https://www.pinterest.com/pin/{$cleanPinId}/",
+                    'pin_url'  => $pinUrl,
                     'page_url' => $pageUrl
                 ];
                 break;
@@ -298,7 +303,7 @@ foreach ($itemsToProcess as $entry) {
     }
 }
 
-// ── 4. WRITE UPDATED JSON FILES TO DISK ─────────────────────────────────────
+// ── 5. WRITE UPDATED JSON FILES TO DISK ─────────────────────────────────────
 if ($palettesModified && is_array($palettes)) {
     file_put_contents($palettesFile, json_encode($palettes, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
@@ -315,24 +320,30 @@ if (empty($processed)) {
         'success' => false,
         'error'   => 'No matching palette, gradient, or color item found for the provided identifier(s).',
         'code'    => 404
-    ]);
+    ], JSON_UNESCAPED_SLASHES);
     exit;
 }
 
-// ── 5. OPTIONAL DIRECT CLOUDFLARE CACHE PURGE ──────────────────────────────
+// ── 6. DIRECT CLOUDFLARE CACHE PURGE ────────────────────────────────────────
 $purged = false;
 if (!empty($urlsToPurge) && !empty($cfToken) && !empty($cfZoneId)) {
     $purged = purgeCloudflareUrls($urlsToPurge, $cfZoneId, $cfToken);
 }
 
-// ── 6. RETURN SUCCESS RESPONSE ──────────────────────────────────────────────
+// ── 7. RETURN STANDARDIZED RESPONSE ─────────────────────────────────────────
+$firstItem = $processed[0];
+$firstPageUrl = $firstItem['page_url'] ?? '';
+$firstPinUrl = $firstItem['pin_url'] ?? '';
+
 echo json_encode([
     'success'       => true,
     'message'       => count($processed) === 1
-        ? "Successfully updated and linked Pinterest pin to {$processed[0]['type']} '{$processed[0]['id']}'"
+        ? "Successfully updated and linked Pinterest pin to {$firstItem['type']} '{$firstItem['id']}'"
         : "Successfully updated and linked " . count($processed) . " Pinterest pins.",
     'count'         => count($processed),
     'items'         => $processed,
+    'page_url'      => $firstPageUrl,
+    'pin_url'       => $firstPinUrl,
     'cache_purged'  => $purged,
     'purged_urls'   => $urlsToPurge,
     'timestamp'     => $nowIso
