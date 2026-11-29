@@ -46,8 +46,8 @@ RewriteRule ^(services|scripts|components)(/.*)?$ - [F,L,NC]
 RewriteRule (^|/)\.(env|git|vscode) - [F,L,NC]
 
 # ── ANTI-BOT PROTECTION: Block abusive scraper bots while allowing Search Engines & Social Media ──
-RewriteCond %{THE_REQUEST} \s/+(posters|assets)/ [NC,OR]
-RewriteCond %{REQUEST_URI} ^/(posters|assets|pages/media)/ [NC,OR]
+RewriteCond %{THE_REQUEST} \s/+(posters|assets|api/link-pin|api/pinterest)/ [NC,OR]
+RewriteCond %{REQUEST_URI} ^/(posters|assets|pages/media|api/link-pin|api/pinterest)/ [NC,OR]
 RewriteCond %{HTTP_USER_AGENT} (Googlebot|bingbot|Baiduspider|DuckDuckBot|YandexBot|Applebot|Pinterest|facebookexternalhit|Twitterbot|LinkedInBot|UniPost|crawlers) [NC]
 RewriteRule ^ - [S=1]
 
@@ -62,6 +62,8 @@ RewriteRule ^ - [F,L]
 
 # Secure API dataset routing via protected gateway
 RewriteRule ^api/([a-zA-Z0-9_-]+\.json)$ api/data.php?file=$1 [L,QSA]
+RewriteRule ^api/pinterest/link/?$ api/link-pin.php [L,QSA]
+RewriteRule ^api/link-pin/?$ api/link-pin.php [L,QSA]
 
 # Dynamic Sitemap Routing
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
