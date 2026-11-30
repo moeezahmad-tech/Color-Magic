@@ -203,23 +203,48 @@ function extractPinId(mixed $raw): ?string {
     return $str;
 }
 
-function purgeCloudflareUrls(array $urls, string $zoneId, string $token): bool {
-    if (empty($urls) || empty($zoneId) || empty($token)) return false;
+function purgeCloudflareUrls(array $urls, string $zoneId, string $token): array {
+    if (empty($urls)) {
+        return ['success' => false, 'error' => 'No URLs to purge.'];
+    }
+    if (empty($zoneId) || empty($token)) {
+        return [
+            'success' => false,
+            'error'   => 'Cloudflare credentials (CLOUDFLARE_API_TOKEN / CLOUDFLARE_ZONE_ID) not configured in server environment or .env.colormagic.'
+        ];
+    }
+
+    $uniqueUrls = array_values(array_unique($urls));
     $ch = curl_init("https://api.cloudflare.com/client/v4/zones/{$zoneId}/purge_cache");
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST           => true,
-        CURLOPT_TIMEOUT        => 5,
+        CURLOPT_TIMEOUT        => 8,
         CURLOPT_HTTPHEADER     => [
             "Authorization: Bearer {$token}",
             "Content-Type: application/json"
         ],
-        CURLOPT_POSTFIELDS     => json_encode(['files' => array_values(array_unique($urls))])
+        CURLOPT_POSTFIELDS     => json_encode(['files' => $uniqueUrls])
     ]);
-    $res = curl_exec($ch);
+    $rawRes = curl_exec($ch);
+    $curlErr = curl_error($ch);
     $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
-    return ($status >= 200 && $status < 300);
+
+    if (!empty($curlErr)) {
+        return ['success' => false, 'error' => "cURL error: {$curlErr}"];
+    }
+
+    $res = json_decode((string)$rawRes, true);
+    if ($status >= 200 && $status < 300 && !empty($res['success'])) {
+        return ['success' => true, 'error' => null];
+    }
+
+    $msg = 'Cloudflare API HTTP ' . $status;
+    if (!empty($res['errors'][0]['message'])) {
+        $msg .= ': ' . $res['errors'][0]['message'];
+    }
+    return ['success' => false, 'error' => $msg];
 }
 
 // ── 4. PROCESS ITEMS ─────────────────────────────────────────────────────────
@@ -296,8 +321,13 @@ foreach ($itemsToProcess as $entry) {
                 $palettesModified = true;
 
                 $targetSlug = $p['slug'] ?? $pSlug;
-                $pageUrl = "https://colormagic.techkreative.com/palette/{$targetSlug}";
+                $pageUrl = "https://colormagic.techkreative.com/palette/{$targetSlug}/";
                 $urlsToPurge[] = $pageUrl;
+                $urlsToPurge[] = "https://colormagic.techkreative.com/palette/{$targetSlug}";
+                if ($targetSlug !== $pId) {
+                    $urlsToPurge[] = "https://colormagic.techkreative.com/palette/{$pId}/";
+                    $urlsToPurge[] = "https://colormagic.techkreative.com/palette/{$pId}";
+                }
 
                 $processed[] = [
                     'type'     => 'palette',
@@ -328,8 +358,13 @@ foreach ($itemsToProcess as $entry) {
                 $g['pinterest_posted_at'] = $nowIso;
                 $gradientsModified = true;
 
-                $pageUrl = "https://colormagic.techkreative.com/gradient/{$gId}";
+                $pageUrl = "https://colormagic.techkreative.com/gradient/{$gId}/";
                 $urlsToPurge[] = $pageUrl;
+                $urlsToPurge[] = "https://colormagic.techkreative.com/gradient/{$gId}";
+                if (!empty($gSlug) && $gSlug !== $gId) {
+                    $urlsToPurge[] = "https://colormagic.techkreative.com/gradient/{$gSlug}/";
+                    $urlsToPurge[] = "https://colormagic.techkreative.com/gradient/{$gSlug}";
+                }
 
                 $processed[] = [
                     'type'     => 'gradient',
@@ -360,12 +395,22 @@ foreach ($itemsToProcess as $entry) {
                 $c['pinterest_posted_at'] = $nowIso;
                 $colorsModified = true;
 
-                $targetSlug = !empty($c['slug']) ? $c['slug'] : $hex;
-                $pageUrl = "https://colormagic.techkreative.com/color/{$targetSlug}";
+                $lowerHex = strtolower($hex);
+                $upperHex = strtoupper($hex);
+                $targetSlug = !empty($c['slug']) ? $c['slug'] : $lowerHex;
+                $pageUrl = "https://colormagic.techkreative.com/color/{$targetSlug}/";
+
+                // Canonical page URL (trailing slash and non-trailing slash)
                 $urlsToPurge[] = $pageUrl;
-                if ($targetSlug !== $hex) {
-                    $urlsToPurge[] = "https://colormagic.techkreative.com/color/{$hex}";
-                }
+                $urlsToPurge[] = "https://colormagic.techkreative.com/color/{$targetSlug}";
+
+                // Lowercase hex URL
+                $urlsToPurge[] = "https://colormagic.techkreative.com/color/{$lowerHex}/";
+                $urlsToPurge[] = "https://colormagic.techkreative.com/color/{$lowerHex}";
+
+                // Uppercase hex URL (Cloudflare cache is case-sensitive)
+                $urlsToPurge[] = "https://colormagic.techkreative.com/color/{$upperHex}/";
+                $urlsToPurge[] = "https://colormagic.techkreative.com/color/{$upperHex}";
 
                 $processed[] = [
                     'type'     => 'color',
@@ -404,15 +449,23 @@ if (empty($processed)) {
 }
 
 // ── 6. DIRECT CLOUDFLARE CACHE PURGE ────────────────────────────────────────
-$purged = false;
-if (!empty($urlsToPurge) && !empty($cfToken) && !empty($cfZoneId)) {
-    $purged = purgeCloudflareUrls($urlsToPurge, $cfZoneId, $cfToken);
+$purgeResult = ['success' => false, 'error' => null];
+if (!empty($urlsToPurge)) {
+    if (!empty($cfToken) && !empty($cfZoneId)) {
+        $purgeResult = purgeCloudflareUrls($urlsToPurge, $cfZoneId, $cfToken);
+    } else {
+        $purgeResult = [
+            'success' => false,
+            'error'   => 'Cloudflare purge skipped: CLOUDFLARE_API_TOKEN or CLOUDFLARE_ZONE_ID is not configured in server environment or .env.colormagic.'
+        ];
+    }
 }
 
 // ── 7. RETURN STANDARDIZED RESPONSE ─────────────────────────────────────────
 $firstItem = $processed[0];
 $firstPageUrl = $firstItem['page_url'] ?? '';
 $firstPinUrl = $firstItem['pin_url'] ?? '';
+$uniquePurgedUrls = array_values(array_unique($urlsToPurge));
 
 echo json_encode([
     'success'       => true,
@@ -423,7 +476,8 @@ echo json_encode([
     'items'         => $processed,
     'page_url'      => $firstPageUrl,
     'pin_url'       => $firstPinUrl,
-    'cache_purged'  => $purged,
-    'purged_urls'   => $urlsToPurge,
+    'cache_purged'  => (bool)$purgeResult['success'],
+    'purge_error'   => $purgeResult['error'],
+    'purged_urls'   => $uniquePurgedUrls,
     'timestamp'     => $nowIso
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);

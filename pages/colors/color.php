@@ -125,16 +125,52 @@ if (file_exists($colorNamesPath)) {
     }
 }
 
+// Helper to build canonical redirect URL preserving query strings
+$buildRedirectUrl = static function (string $targetPath) use ($base): string {
+    $scheme = (
+        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+        (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
+        (isset($_SERVER['HTTP_X_FORWARDED_SSL']) && $_SERVER['HTTP_X_FORWARDED_SSL'] === 'on') ||
+        (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+    ) ? 'https' : 'http';
+    $httpHost = (string) ($_SERVER['HTTP_HOST'] ?? 'colormagic.techkreative.com');
+    $basePath = (string) ($base ?? '');
+
+    $filteredGet = $_GET;
+    unset($filteredGet['hex'], $filteredGet['slug']);
+    $queryString = !empty($filteredGet) ? '?' . http_build_query($filteredGet) : '';
+
+    return $scheme . '://' . $httpHost . $basePath . '/color/' . trim($targetPath, '/') . '/' . $queryString;
+};
+
 // If accessed via slug (?slug=midnight-blue), look up the hex from the slug
 if ($slugParam !== '' && $hexParam === '') {
-    $slugMap = [];
+    $matchedSlug = null;
+    $matchedHex = null;
+    $lowerSlug = strtolower($slugParam);
+
     foreach ($colorNames as $key => $entry) {
         $cleanHex = is_array($entry) ? ($entry['hex'] ?? $key) : $key;
-        $cleanSlug = is_array($entry) ? ($entry['slug'] ?? strtolower(preg_replace('/[^a-z0-9]+/i', '-', (string)($entry['name'] ?? '')))) : strtolower(preg_replace('/[^a-z0-9]+/i', '-', (string)$entry));
-        $slugMap[$cleanSlug] = $cleanHex;
+        $storedSlug = is_array($entry) ? ($entry['slug'] ?? null) : null;
+        if ($storedSlug === null) {
+            $rawName = is_array($entry) ? ($entry['name'] ?? '') : $entry;
+            $storedSlug = strtolower(trim((string)preg_replace('/[^a-z0-9]+/i', '-', (string)$rawName), '-'));
+        }
+        if (strtolower((string)$storedSlug) === $lowerSlug) {
+            $matchedSlug = (string)$storedSlug;
+            $matchedHex = $cleanHex;
+            break;
+        }
     }
-    if (isset($slugMap[$slugParam])) {
-        $normalizedHex = strtoupper(ltrim($slugMap[$slugParam], '#'));
+
+    if ($matchedSlug !== null && $matchedHex !== null) {
+        // If the requested slug's case does not exactly match the stored slug, 301 redirect
+        if ($slugParam !== $matchedSlug) {
+            header('HTTP/1.1 301 Moved Permanently');
+            header('Location: ' . $buildRedirectUrl($matchedSlug));
+            exit;
+        }
+        $normalizedHex = strtoupper(ltrim($matchedHex, '#'));
         $isValidHex = true;
         $hexWithHash = '#' . $normalizedHex;
     } else {
@@ -156,22 +192,22 @@ if (file_exists($palettePath)) {
     }
 }
 
-// If accessed via hex URL and this color has a named slug, 301 redirect to the slug URL
-if ($slugParam === '' && $colorSlug !== null) {
-    $scheme = (
-        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
-        (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
-        (isset($_SERVER['HTTP_X_FORWARDED_SSL']) && $_SERVER['HTTP_X_FORWARDED_SSL'] === 'on') ||
-        (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
-    ) ? 'https' : 'http';
-    $httpHost = (string) ($_SERVER['HTTP_HOST'] ?? 'colormagic.techkreative.com');
-    $scriptName = (string) ($_SERVER['SCRIPT_NAME'] ?? '/color.php');
-    /** @var string $base */
-    $basePath = $base;
-    $slugUrl = $scheme . '://' . $httpHost . $basePath . '/color/' . $colorSlug . '/';
-    header('HTTP/1.1 301 Moved Permanently');
-    header('Location: ' . $slugUrl);
-    exit;
+// Canonicalize hex URLs:
+if ($slugParam === '') {
+    // If accessed via hex URL and this color has a named slug, 301 redirect to the slug URL
+    if ($colorSlug !== null) {
+        header('HTTP/1.1 301 Moved Permanently');
+        header('Location: ' . $buildRedirectUrl($colorSlug));
+        exit;
+    }
+
+    // Unnamed color: if hex in requested URL is not exactly lowercase, 301 to lowercase hex URL
+    $canonicalHex = strtolower($normalizedHex);
+    if ($hexParam !== $canonicalHex) {
+        header('HTTP/1.1 301 Moved Permanently');
+        header('Location: ' . $buildRedirectUrl($canonicalHex));
+        exit;
+    }
 }
 $rgb = hexToRgb($normalizedHex);
 $hsl = hexToHsl($normalizedHex);
