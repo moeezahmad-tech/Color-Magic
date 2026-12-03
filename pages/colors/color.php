@@ -174,8 +174,9 @@ if ($slugParam !== '' && $hexParam === '') {
         $isValidHex = true;
         $hexWithHash = '#' . $normalizedHex;
     } else {
-        header('HTTP/1.1 404 Not Found');
-        exit;
+        $notFoundTitle = 'Color Not Found';
+        $notFoundMessage = 'The requested color name does not exist in our library.';
+        include __DIR__ . '/../../components/not-found.php';
     }
 }
 
@@ -208,6 +209,47 @@ if ($slugParam === '') {
         header('Location: ' . $buildRedirectUrl($canonicalHex));
         exit;
     }
+}
+
+// Verify this hex belongs to our real color library (color-names, palettes, or gradients)
+$isRealColor = $isValidHex && isset($colorNames[strtoupper($normalizedHex)]);
+if (!$isRealColor && $isValidHex) {
+    foreach ($paletteData as $p) {
+        if (!is_array($p) || empty($p['colors']) || !is_array($p['colors'])) {
+            continue;
+        }
+        foreach ($p['colors'] as $c) {
+            if (is_string($c) && normalizeHex($c) === $normalizedHex) {
+                $isRealColor = true;
+                break 2;
+            }
+        }
+    }
+}
+if (!$isRealColor && $isValidHex) {
+    $gradientsPath = __DIR__ . '/../../data/gradients.json';
+    if (file_exists($gradientsPath)) {
+        $gradientsData = json_decode((string) file_get_contents($gradientsPath), true);
+        if (is_array($gradientsData)) {
+            foreach ($gradientsData as $g) {
+                if (!is_array($g) || empty($g['colors']) || !is_array($g['colors'])) {
+                    continue;
+                }
+                foreach ($g['colors'] as $c) {
+                    if (is_string($c) && normalizeHex($c) === $normalizedHex) {
+                        $isRealColor = true;
+                        break 2;
+                    }
+                }
+            }
+        }
+    }
+}
+
+if (!$isRealColor) {
+    $notFoundTitle = 'Color Not Found';
+    $notFoundMessage = 'The requested color (' . $hexWithHash . ') does not exist in our color library.';
+    include __DIR__ . '/../../components/not-found.php';
 }
 $rgb = hexToRgb($normalizedHex);
 $hsl = hexToHsl($normalizedHex);

@@ -129,6 +129,26 @@ if (!empty($paletteSlug) && is_array($allPalettes)) {
     }
 }
 
+if ($currentPalette === null) {
+    $notFoundTitle = 'Palette Not Found';
+    $notFoundMessage = 'The requested color palette does not exist in our library.';
+    include __DIR__ . '/../../components/not-found.php';
+}
+
+// Canonicalize palette URL to lowercase slug with trailing slash
+if ($rawPaletteSlug !== $paletteSlug) {
+    $scheme = (
+        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+        (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
+        (isset($_SERVER['HTTP_X_FORWARDED_SSL']) && $_SERVER['HTTP_X_FORWARDED_SSL'] === 'on') ||
+        (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+    ) ? 'https' : 'http';
+    $httpHost = (string) ($_SERVER['HTTP_HOST'] ?? 'colormagic.techkreative.com');
+    header('HTTP/1.1 301 Moved Permanently');
+    header('Location: ' . $scheme . '://' . $httpHost . ($base ?? '') . '/palette/' . $paletteSlug . '/');
+    exit;
+}
+
 $paletteName = $currentPalette['name'] ?? 'Curated Palette';
 $paletteColors = $currentPalette['colors'] ?? ['#7C3AED', '#EC4899', '#3B82F6', '#10B981'];
 $paletteStyle = $currentPalette['style'] ?? 'Modern';

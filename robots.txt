@@ -5,4 +5,3 @@ Allow: /
 Disallow: /admin/
 
 Sitemap: https://colormagic.techkreative.com/sitemap.xml
-Sitemap: https://colormagic.techkreative.com/sitemap.php

@@ -111,7 +111,7 @@ if ($includePages) {
     foreach ($staticPages as $page) {
         $filePath = __DIR__ . '/pages/' . $page['file'];
         $lastmod = file_exists($filePath) ? date('Y-m-d', filemtime($filePath)) : date('Y-m-d');
-        $url = $baseUrl . '/' . ($page['path'] !== '' ? $page['path'] : '');
+        $url = $baseUrl . '/' . ($page['path'] !== '' ? $page['path'] . '/' : '');
 
         echo "  <url>\n";
         echo "    <loc>" . xmlEscape($url) . "</loc>\n";
