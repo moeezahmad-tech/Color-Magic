@@ -16,12 +16,16 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-537L4MR968"></script>
     <script src="<?= $base ?>/assets/js/app.js" defer></script>
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://colormagic.techkreative.com/hex-to-color-name" />
-    <meta property="og:title" content="Hex to Color Name Converter — Find What Color is Your Hex Code | Color Magic" />
+    <meta property="og:url" content="https://colormagic.techkreative.com/hex-to-color-name/" />
+    <meta property="og:title" content="Hex to Color Name Converter &amp; Identifier | Color Magic" />
     <meta property="og:description"
         content="Free hex to color name converter. Enter any hex code to instantly find its human-readable color name from 1000+ named colors." />
-    <meta property="og:image" content="https://colormagic.techkreative.com/assets/og-preview.png" />
-    <link rel="canonical" href="https://colormagic.techkreative.com/hex-to-color-name" />
+    <meta property="og:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hex to Color Name Converter &amp; Identifier | Color Magic" />
+    <meta name="twitter:description" content="Free hex to color name converter. Enter any hex code to instantly find its human-readable color name from 1000+ named colors." />
+    <meta name="twitter:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
+    <link rel="canonical" href="https://colormagic.techkreative.com/hex-to-color-name/" />
     <link rel="manifest" href="<?= $base ?>/manifest.json" />
     <link rel="icon" type="image/png" href="<?= $base ?>/assets/images/logo.png" />
     <script>

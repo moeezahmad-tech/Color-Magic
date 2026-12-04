@@ -27,9 +27,8 @@ function normalize_hex_home(string $hex): string {
     <meta name="yandex-verification" content="797f9c11121b55d1" />
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Color Magic | Color Name Finder, Palette Generator & Design System</title>
-    <meta name="description"
-        content="Free color name finder & palette generator. Look up hex color names, generate harmonious color palettes with color theory, explore 800+ curated schemes and 300+ CSS gradients." />
+    <title>Color Magic | Color Name Finder, Palette Generator</title>
+    <meta name="description" content="Color Name Finder, Palette Generator for hex lookup, harmonious palettes, 800+ schemes, and 300+ CSS gradients." />
     <meta name="keywords"
         content="color name finder, hex to color name, color palette generator, css gradients, color theory harmonies, hex color lookup, RGB converter, WCAG contrast checker" />
     <meta name="author" content="Color Magic" />
@@ -43,12 +42,12 @@ function normalize_hex_home(string $hex): string {
     <meta property="og:title" content="Color Magic | Color Name Finder & Palette Generator" />
     <meta property="og:description"
         content="Free color name finder — convert any hex code to its color name, RGB, and HSL. Generate professional palettes, browse 800+ schemes and 300+ CSS gradients." />
-    <meta property="og:image" content="https://colormagic.techkreative.com/assets/og-preview.png" />
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content="Color Magic | Color Name Finder & Palette Generator" />
-    <meta property="twitter:description"
+    <meta property="og:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Color Magic | Color Name Finder & Palette Generator" />
+    <meta name="twitter:description"
         content="Free color name finder & palette generator with 800+ curated palettes, 300+ gradients, and WCAG contrast analysis." />
-    <meta property="twitter:image" content="https://colormagic.techkreative.com/assets/og-preview.png" />
+    <meta name="twitter:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
 
     <link rel="canonical" href="https://colormagic.techkreative.com/" />
     <link rel="manifest" href="<?= $base ?>/manifest.json" />

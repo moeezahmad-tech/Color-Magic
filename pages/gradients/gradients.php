@@ -14,12 +14,17 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-537L4MR968"></script>
     <script src="<?= $base ?>/assets/js/app.js" defer></script>
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://colormagic.techkreative.com/" />
+    <meta property="og:url" content="https://colormagic.techkreative.com/gradients/" />
     <meta property="og:title" content="Color Magic | Explore CSS Gradients" />
     <meta property="og:description"
         content="Hundreds of beautiful CSS gradients — linear and radial — ready to copy." />
-    <meta property="og:image" content="https://colormagic.techkreative.com/assets/og-preview.png" />
-    <link rel="canonical" href="https://colormagic.techkreative.com/gradients" />
+    <meta property="og:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Color Magic | Explore CSS Gradients" />
+    <meta name="twitter:description" content="Browse hundreds of beautiful CSS gradients, ready to copy into your projects." />
+    <meta name="twitter:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
+    <link rel="canonical" href="https://colormagic.techkreative.com/gradients/" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Color Magic | Explore CSS Gradients","url":"https://colormagic.techkreative.com/gradients/","description":"Browse hundreds of beautiful CSS gradients, ready to copy into your projects."}</script>
     <link rel="manifest" href="<?= $base ?>/manifest.json" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" href="<?= $base ?>/assets/images/logo.png" />

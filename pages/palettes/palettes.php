@@ -14,12 +14,18 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-537L4MR968"></script>
     <script src="<?= $base ?>/assets/js/app.js" defer></script>
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://colormagic.techkreative.com/" />
+    <meta property="og:url" content="https://colormagic.techkreative.com/palettes/" />
     <meta property="og:title" content="Color Magic | Explore Color Palettes" />
-    <meta property="og:description"
-        content="The ultimate tool for finding and organizing professional color palettes." />
-    <meta property="og:image" content="https://colormagic.techkreative.com/assets/og-preview.png" />
-    <link rel="canonical" href="https://colormagic.techkreative.com/palettes" />
+    <meta property="og:description" content="Explore thousands of professional color palettes with Color Magic." />
+    <meta property="og:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Color Magic | Explore Color Palettes" />
+    <meta name="twitter:description" content="Explore thousands of professional color palettes with Color Magic." />
+    <meta name="twitter:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
+    <link rel="canonical" href="https://colormagic.techkreative.com/palettes/" />
+    <script type="application/ld+json">
+        {"@context":"https://schema.org","@type":"CollectionPage","name":"Color Magic | Explore Color Palettes","url":"https://colormagic.techkreative.com/palettes/","description":"Explore thousands of professional color palettes with Color Magic."}
+    </script>
     <link rel="manifest" href="<?= $base ?>/manifest.json" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" href="<?= $base ?>/assets/images/logo.png" />

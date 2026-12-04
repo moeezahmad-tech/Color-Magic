@@ -175,6 +175,7 @@ $schema = [
     <base href="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>/">
     <title><?= $metaTitle ?></title>
     <meta name="description" content="<?= $metaDescription ?>" />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="<?= $canonicalUrl ?>" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" href="<?= $base ?>/assets/images/logo.png" />

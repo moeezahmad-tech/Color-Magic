@@ -34,6 +34,10 @@ RewriteRule ^(.+)\.(php|html)$ https://%{HTTP_HOST}/$1 [R=301,L,NC]
 # Homepage
 RewriteRule ^$ pages/index.php [L]
 
+# Canonical trailing slash for index and tool pages (before internal rewrites)
+RewriteCond %{THE_REQUEST} \s/+((palettes|gradients|hex-to-color-name|generate-palette|palette-from-image|find-color|profile|favorites|saved|login|open-source|hex-to-rgb|what-color-is|dark-color-finder|brand-color-lookup|about|contact|privacy-policy|terms-and-conditions|terms|cookie-policy|verify-human|complementary-colors|analogous-colors|triadic-colors|monochromatic-colors|split-complementary-colors|tetradic-colors))([\s?]) [NC]
+RewriteRule ^(palettes|gradients|hex-to-color-name|generate-palette|palette-from-image|find-color|profile|favorites|saved|login|open-source|hex-to-rgb|what-color-is|dark-color-finder|brand-color-lookup|about|contact|privacy-policy|terms-and-conditions|terms|cookie-policy|verify-human|complementary-colors|analogous-colors|triadic-colors|monochromatic-colors|split-complementary-colors|tetradic-colors)$ https://%{HTTP_HOST}/$1/ [R=301,L,NE]
+
 # Custom routes
 # Hex route — exactly 6 hex chars (must come before slug rule)
 RewriteRule ^color/([A-Fa-f0-9]{6})/?$ pages/colors/color.php?hex=$1 [NC,L,QSA]
