@@ -108,11 +108,7 @@ $isValidHex = (bool) preg_match('/^[A-F0-9]{6}$/', $normalizedHex);
 $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
 $isProduction = $host === 'colormagic.techkreative.com';
 
-if (!$isValidHex) {
-    $normalizedHex = '000000';
-}
-
-$hexWithHash = '#' . $normalizedHex;
+$hexWithHash = '#' . ($isValidHex ? $normalizedHex : '000000');
 
 $colorNames = [];
 $paletteData = [];
@@ -178,6 +174,12 @@ if ($slugParam !== '' && $hexParam === '') {
         $notFoundMessage = 'The requested color name does not exist in our library.';
         include __DIR__ . '/../../components/not-found.php';
     }
+}
+
+if (!$isValidHex) {
+    $notFoundTitle = 'Color Not Found';
+    $notFoundMessage = 'The requested color (' . ($hexParam !== '' ? '#' . ltrim($hexParam, '#') : 'invalid hex') . ') is not a valid 6-digit hex color.';
+    include __DIR__ . '/../../components/not-found.php';
 }
 
 $hexNameEntry = $colorNames[strtoupper($normalizedHex)] ?? null;
@@ -246,10 +248,9 @@ if (!$isRealColor && $isValidHex) {
     }
 }
 
-if (!$isRealColor) {
-    $notFoundTitle = 'Color Not Found';
-    $notFoundMessage = 'The requested color (' . $hexWithHash . ') does not exist in our color library.';
-    include __DIR__ . '/../../components/not-found.php';
+$isDynamicHex = !$isRealColor;
+if ($isDynamicHex && !headers_sent()) {
+    header('X-Robots-Tag: noindex, follow');
 }
 $rgb = hexToRgb($normalizedHex);
 $hsl = hexToHsl($normalizedHex);
@@ -346,9 +347,39 @@ $styles = array_values(array_unique($styles));
 $styleSnippet = $styles !== [] ? implode(', ', array_slice($styles, 0, 3)) : 'curated';
 
 $hasColorName = isset($colorNames[strtoupper($normalizedHex)]) && is_array($colorNames[strtoupper($normalizedHex)]);
-$metaTitle = $hasColorName
-    ? $hexName . ' (' . $hexWithHash . ') Hex Code & Palettes | Color Magic'
-    : $hexName . ' Hex Code & Palettes | Color Magic';
+
+$closestNamedColor = null;
+if (!$hasColorName && !empty($colorNames)) {
+    $bestDistSq = PHP_INT_MAX;
+    foreach ($colorNames as $key => $entry) {
+        $cleanHex = normalizeHex((string) (is_array($entry) ? ($entry['hex'] ?? $key) : $key));
+        if (!preg_match('/^[A-F0-9]{6}$/', $cleanHex)) {
+            continue;
+        }
+        $distSq = colorDistanceSq($normalizedHex, $cleanHex);
+        if ($distSq < $bestDistSq) {
+            $bestDistSq = $distSq;
+            $entryName = is_array($entry) ? (string) ($entry['name'] ?? '') : (string) $entry;
+            $entrySlug = is_array($entry) ? ($entry['slug'] ?? null) : null;
+            if ($entrySlug === null && $entryName !== '') {
+                $entrySlug = strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '-', $entryName), '-'));
+            }
+            $closestNamedColor = [
+                'name' => $entryName !== '' ? $entryName : ('#' . $cleanHex),
+                'hex'  => '#' . $cleanHex,
+                'slug' => $entrySlug,
+            ];
+        }
+    }
+}
+
+if ($hasColorName) {
+    $metaTitle = $hexName . ' (' . $hexWithHash . ') Hex Code & Palettes | Color Magic';
+} elseif ($isDynamicHex) {
+    $metaTitle = 'Hex ' . $hexWithHash . ' Color Code & Details | Color Magic';
+} else {
+    $metaTitle = $hexName . ' Hex Code & Palettes | Color Magic';
+}
 $metaDescription = 'Explore ' . $hexName . ' (' . $hexWithHash . ') with RGB(' . $rgb['r'] . ', ' . $rgb['g'] . ', ' . $rgb['b'] . ') and HSL(' . $hsl['h'] . ', ' . $hsl['s'] . '%, ' . $hsl['l'] . '%). Discover ' . count($relatedPalettes) . ' related ' . $styleSnippet . ' color palettes from our colors library.';
 
 $baseUrl = 'https://colormagic.techkreative.com';
@@ -620,7 +651,7 @@ $schema = [
     <meta name="keywords"
         content="color palette generator, hex code details, rgb to hsl, designer tools, TechKreative" />
     <meta name="author" content="Color Magic" />
-    <meta name="robots" content="<?php echo $isValidHex ? 'index, follow' : 'noindex, follow'; ?>" />
+    <meta name="robots" content="<?php echo $isRealColor ? 'index, follow' : 'noindex, follow'; ?>" />
 
     <?php if ($isProduction): ?>
         <!-- Google tag (gtag.js) -->
@@ -931,6 +962,19 @@ $schema = [
                     <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                         Complete color profile for <?php echo e($hexWithHash); ?> with copy-ready values, harmonies, and related palettes.
                     </p>
+                    <?php if ($closestNamedColor !== null): ?>
+                        <p class="text-sm font-medium text-slate-600 dark:text-slate-300 mt-2">
+                            Closest named color:
+                            <?php if (!empty($closestNamedColor['slug'])): ?>
+                                <a href="<?php echo e($colorRouteBase . $closestNamedColor['slug'] . '/'); ?>" class="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">
+                                    <span class="inline-block w-3 h-3 rounded-full border border-slate-300 dark:border-slate-600" style="background-color: <?php echo e($closestNamedColor['hex']); ?>;"></span>
+                                    <span><?php echo e($closestNamedColor['name']); ?> (<?php echo e($closestNamedColor['hex']); ?>)</span>
+                                </a>
+                            <?php else: ?>
+                                <span class="font-semibold"><?php echo e($closestNamedColor['name']); ?> (<?php echo e($closestNamedColor['hex']); ?>)</span>
+                            <?php endif; ?>
+                        </p>
+                    <?php endif; ?>
                 </div>
 
                 <!-- 2. Details: Metric Cards with 1-Click Copy -->
