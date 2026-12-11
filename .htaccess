@@ -11,6 +11,9 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 RewriteRule ^api/pinterest/link/?$ api/link-pin.php [L,QSA]
 RewriteRule ^api/link-pin/?$ api/link-pin.php [L,QSA]
 
+# Retire the former human-verification wall URL and discard its query string.
+RewriteRule ^verify-human/?$ /? [R=301,L,NE]
+
 # ── SECURITY & SEO: Redirect /pages/... and extensions to clean HTTPS URLs ────
 # /pages/X.php → /X
 RewriteCond %{THE_REQUEST} \s/+pages/([^\s?]+)\.(php|html) [NC]
@@ -35,8 +38,8 @@ RewriteRule ^(.+)\.(php|html)$ https://%{HTTP_HOST}/$1 [R=301,L,NC]
 RewriteRule ^$ pages/index.php [L]
 
 # Canonical trailing slash for index and tool pages (before internal rewrites)
-RewriteCond %{THE_REQUEST} \s/+((palettes|gradients|hex-to-color-name|generate-palette|palette-from-image|find-color|profile|favorites|saved|login|open-source|hex-to-rgb|what-color-is|dark-color-finder|brand-color-lookup|about|contact|privacy-policy|terms-and-conditions|terms|cookie-policy|verify-human|complementary-colors|analogous-colors|triadic-colors|monochromatic-colors|split-complementary-colors|tetradic-colors))([\s?]) [NC]
-RewriteRule ^(palettes|gradients|hex-to-color-name|generate-palette|palette-from-image|find-color|profile|favorites|saved|login|open-source|hex-to-rgb|what-color-is|dark-color-finder|brand-color-lookup|about|contact|privacy-policy|terms-and-conditions|terms|cookie-policy|verify-human|complementary-colors|analogous-colors|triadic-colors|monochromatic-colors|split-complementary-colors|tetradic-colors)$ https://%{HTTP_HOST}/$1/ [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+((palettes|gradients|hex-to-color-name|generate-palette|palette-from-image|find-color|profile|favorites|saved|login|open-source|hex-to-rgb|what-color-is|dark-color-finder|brand-color-lookup|about|contact|privacy-policy|terms-and-conditions|terms|cookie-policy|complementary-colors|analogous-colors|triadic-colors|monochromatic-colors|split-complementary-colors|tetradic-colors))([\s?]) [NC]
+RewriteRule ^(palettes|gradients|hex-to-color-name|generate-palette|palette-from-image|find-color|profile|favorites|saved|login|open-source|hex-to-rgb|what-color-is|dark-color-finder|brand-color-lookup|about|contact|privacy-policy|terms-and-conditions|terms|cookie-policy|complementary-colors|analogous-colors|triadic-colors|monochromatic-colors|split-complementary-colors|tetradic-colors)$ https://%{HTTP_HOST}/$1/ [R=301,L,NE]
 
 # Custom routes
 # Hex route — exactly 6 hex chars (must come before slug rule)
@@ -105,7 +108,6 @@ RewriteRule ^privacy-policy/?$ pages/info/privacy-policy.php [L]
 RewriteRule ^terms-and-conditions/?$ pages/info/terms-and-conditions.php [L]
 RewriteRule ^terms/?$ pages/info/terms-and-conditions.php [L]
 RewriteRule ^cookie-policy/?$ pages/info/cookie-policy.php [L]
-RewriteRule ^verify-human/?$ pages/account/verify-human.php [L]
 RewriteRule ^complementary-colors/?$ pages/harmonies/complementary-colors.php [L]
 RewriteRule ^analogous-colors/?$ pages/harmonies/analogous-colors.php [L]
 RewriteRule ^triadic-colors/?$ pages/harmonies/triadic-colors.php [L]
@@ -156,6 +158,13 @@ RewriteRule ^harmonies/([^/]+)/?$ pages/harmonies/$1.php [L]
         Header always set X-Robots-Tag "noindex, nofollow"
         Header set Cache-Control "private, no-cache, no-store, must-revalidate"
         Header set Cloudflare-CDN-Cache-Control "private, no-cache, no-store, must-revalidate"
+    </If>
+
+    <If "%{REQUEST_URI} =~ m#^/verify-human/?$#">
+        Header always set X-Robots-Tag "noindex, nofollow"
+        Header always set Cache-Control "no-store, no-cache, must-revalidate"
+        Header always set Cloudflare-CDN-Cache-Control "no-store"
+        Header always set CDN-Cache-Control "no-store"
     </If>
 
     # Security Headers for Best Practices

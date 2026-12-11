@@ -9,6 +9,16 @@ $uriPath = parse_url($rawUri, PHP_URL_PATH) ?? '/';
 $uriPath = rawurldecode($uriPath);
 $path = trim($uriPath, '/');
 
+if (strcasecmp($path, 'verify-human') === 0) {
+    http_response_code(301);
+    header('Location: /');
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    header('Cloudflare-CDN-Cache-Control: no-store');
+    header('CDN-Cache-Control: no-store');
+    header('X-Robots-Tag: noindex, nofollow');
+    exit;
+}
+
 // Intercept sitemap requests to generate dynamically
 if ($path === 'sitemap.xml' || $path === 'sitemap.php') {
     $targetType = $_GET['type'] ?? 'all';
@@ -78,7 +88,7 @@ if ($path === '' || $path === 'index.php') {
 // 5. Dynamic Routes
 // Hex route: /color/3498db/ or /color/3498db
 if (preg_match('#^color/([0-9a-fA-F]{6})/?$#', $path, $matches)) {
-    dispatch(__DIR__ . '/pages/colors/color.php', ['hex' => strtoupper($matches[1])]);
+    dispatch(__DIR__ . '/pages/colors/color.php', ['hex' => $matches[1]]);
 }
 
 // Named Color Slug route: /color/midnight-blue/ or /color/midnight-blue
@@ -165,7 +175,6 @@ $staticPages = [
     'terms-and-conditions' => __DIR__ . '/pages/info/terms-and-conditions.php',
     'terms'              => __DIR__ . '/pages/info/terms-and-conditions.php',
     'cookie-policy'      => __DIR__ . '/pages/info/cookie-policy.php',
-    'verify-human'       => __DIR__ . '/pages/account/verify-human.php',
     'complementary-colors'       => __DIR__ . '/pages/harmonies/complementary-colors.php',
     'analogous-colors'           => __DIR__ . '/pages/harmonies/analogous-colors.php',
     'triadic-colors'             => __DIR__ . '/pages/harmonies/triadic-colors.php',

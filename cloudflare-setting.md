@@ -65,7 +65,7 @@ Practical effect: colour, palette and gradient detail pages are cached at the ed
 
 Homepage check 11 Dec 2026: cf-cache-status DYNAMIC, as expected from the bypass rule. `/color/00a2ff/`: cf-cache-status HIT. Poster image `/posters/colors/00a2ff.jpg`: cf-cache-status MISS, cache-control public, max-age 31536000, immutable from origin.
 
-Warning seen 11 Dec 2026: a header check on `/palette/about-me-palette/` returned a redirect to `/verify-human?redirect=...&reason=limit` with cf-cache-status HIT. If a verify-human redirect ever gets cached on a detail URL, visitors and crawlers could keep getting the wall for that URL from cache. After any verify-human fix is deployed, purge and recheck the affected detail URLs, and consider excluding redirects and `/verify-human/` from the 30-day cache rule.
+Warning seen 11 Dec 2026: `/palette/about-me-palette/` returned a cached redirect to the former verification wall. After deploying the wall removal, purge each affected detail URL and recheck that it returns the real page with HTTP 200 for browsers, Googlebot and Pinterestbot.
 
 ## Firewall and security rules
 
@@ -90,12 +90,11 @@ Warning seen 11 Dec 2026: a header check on `/palette/about-me-palette/` returne
 - Never use an uppercase hex URL for a new link or pin. Uppercase hex 301s to lowercase at origin.
 - Valid unknown hexes render a dynamic page, HTTP 200, noindex, follow (since 6 Dec 2026). Invalid hex and unknown palette or gradient slugs return 404. Sitemap stays at the real pages only.
 
-## Verify-human wall (origin app, not Cloudflare)
+## Retired human-verification wall
 
-- Confirmed live 11 Dec 2026: after 5 free page views, pages redirect once to `/verify-human/?redirect=<path>&reason=limit`, with a message about a 1-click check unlocking 30 days of unlimited browsing. No redirect loop.
-- No Cloudflare rule found that creates this wall, it is enforced by the Color Magic app or origin server.
-- Whether Googlebot is being walled is not verified. Risk: server-side counting by IP or session could wall crawlers and Pinterest visitors past 5 pages, including `/color/00a2ff/` and `/palette/about-me-palette/`, which already show old 403s in Search Console.
-- Pending decision from Moeez, 11 Dec 2026: keep the 5-view wall for visitors with crawlers exempt, or remove the wall completely. A ready Antigravity prompt for the crawler-exempt version was given in the ColorMagic chat that day.
+- The application wall has been removed. The legacy `/verify-human/` URL redirects to the homepage with no-store headers.
+- The previous wall redirect was cached for `/palette/about-me-palette/`; purge each affected detail URL after deploy and verify the live response is the real page with HTTP 200 for browsers, Googlebot and Pinterestbot.
+- No Cloudflare rule creates the former wall. Keep bot controls at Cloudflare and retain the application's separate authentication, form protection and write-endpoint rate limits.
 - Also seen 11 Dec 2026: homepage returned a plain 403 Access denied once, then loaded after reload. Cause not confirmed, check origin and Cloudflare logs if it repeats.
 
 ## Checking and purging, how to do it safely
@@ -104,4 +103,4 @@ Warning seen 11 Dec 2026: a header check on `/palette/about-me-palette/` returne
 - Read cf-cache-status before concluding a deploy did not work: HIT with a high Age usually means stale cache, test the same URL with a cache-busting query string to see origin.
 - Purge by exact URL only, with Moeez's approval for that URL, through the Cloudflare connector. Do not purge everything. After purging, recheck the plain URL and report the status code and cf-cache-status.
 - Do not change zone settings, cache rules, firewall rules, DNS or page rules without Moeez's explicit go-ahead. Zone settings affect techkreative.com and every subdomain, not just Color Magic.
-- Known open items that are not Cloudflare settings: `/assets/og-preview.png` returns 404 (og:image falls back to logo-512.png), sitemap.xml has 3 warnings in Search Console, and indexing for `/color/00a2ff/` and `/palette/about-me-palette/` should be requested again after the verify-human fix is deployed.
+- Known open items that are not Cloudflare settings: `/assets/og-preview.png` returns 404 (og:image falls back to logo-512.png), sitemap.xml has 3 warnings in Search Console, and indexing for `/color/00a2ff/` and `/palette/about-me-palette/` should be requested again after the cached detail URLs are purged and verified.

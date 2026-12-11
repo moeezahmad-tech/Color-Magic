@@ -2,6 +2,20 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+unset($_SESSION['cm_free_page_count'], $_SESSION['cm_req_timestamps']);
+if (isset($_COOKIE['cm_human_verified'])) {
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+               (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+    setcookie('cm_human_verified', '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'domain' => '',
+        'secure' => $isHttps,
+        'httponly' => false,
+        'samesite' => 'Lax'
+    ]);
+    unset($_COOKIE['cm_human_verified']);
+}
 /**
  * Environment-aware base path configuration.
  *
@@ -93,7 +107,3 @@ if (!function_exists('cm_asset_v')) {
         return (string) time();
     }
 }
-
-// Anti-Bot & Human Verification Security Gate
-require_once __DIR__ . '/security-gate.php';
-cm_check_security_gate($base);
