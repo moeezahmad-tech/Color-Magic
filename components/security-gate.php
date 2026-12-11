@@ -13,11 +13,94 @@ if (!function_exists('cm_get_client_ip')) {
         if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
             return trim($_SERVER['HTTP_CF_CONNECTING_IP']);
         }
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-            return trim($ips[0]);
-        }
         return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+    }
+}
+
+if (!function_exists('cm_is_verified_crawler')) {
+    function cm_is_verified_crawler(): bool {
+        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        $crawlerDomains = [];
+
+        if (preg_match('/(?:^|[\s;(])(?:Googlebot(?:-[A-Za-z]+)?|Google-InspectionTool|GoogleOther|Storebot-Google)(?:\/|[\s;)]|$)/i', $userAgent)) {
+            $crawlerDomains = ['googlebot.com', 'google.com', 'googleusercontent.com'];
+        } elseif (preg_match('/\bbingbot\b/i', $userAgent)) {
+            $crawlerDomains = ['search.msn.com'];
+        } elseif (stripos($userAgent, 'facebookexternalhit') !== false) {
+            $crawlerDomains = ['facebook.com', 'fbsv.net'];
+        } elseif (stripos($userAgent, 'Twitterbot') !== false) {
+            $crawlerDomains = ['twitter.com', 'twttr.com', 'x.com'];
+        } elseif (stripos($userAgent, 'Pinterestbot') !== false) {
+            $crawlerDomains = ['pinterest.com', 'pinterestcrawler.com'];
+        } elseif (stripos($userAgent, 'LinkedInBot') !== false) {
+            $crawlerDomains = ['linkedin.com'];
+        } elseif (stripos($userAgent, 'WhatsApp') !== false) {
+            $crawlerDomains = ['whatsapp.net', 'facebook.com'];
+        }
+
+        if ($crawlerDomains === []) {
+            return false;
+        }
+
+        $ip = cm_get_client_ip();
+        if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+            return false;
+        }
+
+        $hostname = gethostbyaddr($ip);
+        if (!is_string($hostname) || $hostname === $ip) {
+            return false;
+        }
+
+        $hostname = strtolower(rtrim($hostname, '.'));
+        $matchesCrawlerDomain = false;
+        foreach ($crawlerDomains as $domain) {
+            if ($hostname === $domain || str_ends_with($hostname, '.' . $domain)) {
+                $matchesCrawlerDomain = true;
+                break;
+            }
+        }
+        if (!$matchesCrawlerDomain) {
+            return false;
+        }
+
+        $records = dns_get_record($hostname, DNS_A | DNS_AAAA);
+        if (!is_array($records)) {
+            return false;
+        }
+
+        foreach ($records as $record) {
+            $resolvedIp = $record['ip'] ?? ($record['ipv6'] ?? '');
+            if ($resolvedIp !== '' && inet_pton($resolvedIp) === inet_pton($ip)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+if (!function_exists('cm_safe_local_redirect')) {
+    function cm_safe_local_redirect($candidate, string $fallback): string {
+        if (!is_string($candidate) || $candidate === '' || $candidate[0] !== '/' ||
+            strpos($candidate, '//') === 0 || preg_match('/[\x00-\x20\x7f\\\\]/', $candidate)) {
+            return $fallback;
+        }
+
+        $decoded = $candidate;
+        for ($i = 0; $i < 3; $i++) {
+            $decoded = rawurldecode($decoded);
+        }
+        $decodedPath = parse_url($decoded, PHP_URL_PATH);
+        $parts = parse_url($candidate);
+        if (!is_string($decodedPath) || strpos($decodedPath, '//') === 0 ||
+            strpos($decodedPath, '\\') !== false || preg_match('/[\x00-\x20\x7f]/', $decodedPath) ||
+            $parts === false || isset($parts['scheme']) || isset($parts['host']) ||
+            isset($parts['user']) || isset($parts['pass'])) {
+            return $fallback;
+        }
+
+        return $candidate;
     }
 }
 
@@ -58,17 +141,24 @@ if (!function_exists('cm_is_whitelisted_request')) {
         $cleanPath = trim($uriPath, '/');
         $scriptName = basename($_SERVER['SCRIPT_FILENAME'] ?? '');
 
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            return true;
+        }
+
         // Allow verification endpoints
         if (
-            strpos($cleanPath, 'verify-human') !== false ||
+            $cleanPath === 'verify-human' ||
             $scriptName === 'verify-human.php' ||
             isset($_GET['cm_verify_action'])
         ) {
             return true;
         }
 
-        // Allow static assets (CSS, JS, images, fonts, icons, json)
-        if (preg_match('/\.(css|js|png|jpg|jpeg|webp|gif|svg|ico|woff|woff2|ttf|eot|xml|txt|json)$/i', $cleanPath)) {
+        // Only HTML page requests count toward the browsing allowance.
+        if (
+            preg_match('/\.(css|js|png|jpg|jpeg|webp|gif|svg|ico|woff|woff2|ttf|eot|xml|txt|json|map|pdf|zip)$/i', $cleanPath) ||
+            preg_match('#^(assets|api|posters|sitemaps)(/|$)#i', $cleanPath)
+        ) {
             return true;
         }
 
@@ -83,20 +173,7 @@ if (!function_exists('cm_is_whitelisted_request')) {
             return true;
         }
 
-        // Search engine crawlers (preserves Google, Bing, Yandex SEO indexing)
-        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
-        $allowedBots = [
-            'Googlebot', 'Google-InspectionTool', 'GoogleOther', 'Googlebot-Image', 'Storebot-Google',
-            'bingbot', 'Baiduspider', 'YandexBot', 
-            'DuckDuckBot', 'Applebot', 'Pinterestbot', 'Twitterbot', 'facebookexternalhit'
-        ];
-        foreach ($allowedBots as $bot) {
-            if (stripos($userAgent, $bot) !== false) {
-                return true;
-            }
-        }
-
-        return false;
+        return cm_is_verified_crawler();
     }
 }
 
@@ -227,7 +304,7 @@ if (!function_exists('cm_check_security_gate')) {
         // Trigger tripped! Redirect to verification challenge
         $reason = $isSpeedTripped ? 'speed' : 'limit';
         $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
-        $verifyUrl = ($base !== '' ? $base : '') . '/verify-human?redirect=' . urlencode($currentUri) . '&reason=' . $reason;
+        $verifyUrl = ($base !== '' ? $base : '') . '/verify-human/?redirect=' . urlencode($currentUri) . '&reason=' . $reason;
 
         if (!headers_sent()) {
             header('Location: ' . $verifyUrl, true, 302);

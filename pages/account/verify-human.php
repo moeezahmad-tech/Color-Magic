@@ -1,12 +1,10 @@
 <?php
+header('X-Robots-Tag: noindex, nofollow');
 require_once __DIR__ . '/../../components/config.php';
 require_once __DIR__ . '/../../components/security-gate.php';
 
-$redirect = $_GET['redirect'] ?? ($base !== '' ? $base : '/');
-// Sanitize redirect to prevent open redirect vulnerabilities
-if (!is_string($redirect) || strpos($redirect, '/') !== 0 || strpos($redirect, '//') === 0 || preg_match('/[<>"\'\s]/', $redirect)) {
-    $redirect = $base !== '' ? $base : '/';
-}
+$defaultRedirect = $base !== '' ? $base : '/';
+$redirect = cm_safe_local_redirect($_GET['redirect'] ?? $defaultRedirect, $defaultRedirect);
 
 $reason = $_GET['reason'] ?? 'default';
 $subtitle = 'Please select the requested color swatch below to verify you are human and enter Color Magic.';
