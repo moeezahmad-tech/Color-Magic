@@ -277,7 +277,7 @@ if (!is_array($avatarsList)) $avatarsList = [];
                 <div class="space-y-1">
                     <div class="pinterest-input-box">
                         <label for="pinterestName" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Name</label>
-                        <input type="text" id="pinterestName" value="<?= htmlspecialchars($userName) ?>" placeholder="Moeez Ahmad"
+                        <input type="text" id="pinterestName" value="<?= htmlspecialchars($userName) ?>" placeholder="Your name"
                                class="w-full bg-transparent border-none text-slate-900 dark:text-white text-base font-medium focus:outline-none focus:ring-0 p-0 mt-0.5">
                     </div>
                 </div>
@@ -286,7 +286,7 @@ if (!is_array($avatarsList)) $avatarsList = [];
                 <div class="space-y-1">
                     <div class="pinterest-input-box">
                         <label for="pinterestAbout" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">About</label>
-                        <textarea id="pinterestAbout" rows="3" placeholder="Helping businesses 10x their design workflows..."
+                        <textarea id="pinterestAbout" rows="3" placeholder="Share a little about yourself..."
                                   class="w-full bg-transparent border-none text-slate-900 dark:text-white text-base font-medium focus:outline-none focus:ring-0 p-0 mt-0.5 resize-none"><?= htmlspecialchars($userBio) ?></textarea>
                     </div>
                 </div>
@@ -320,7 +320,7 @@ if (!is_array($avatarsList)) $avatarsList = [];
                 <div class="space-y-1.5">
                     <div class="pinterest-input-box">
                         <label for="pinterestWebsite" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Website</label>
-                        <input type="url" id="pinterestWebsite" value="<?= htmlspecialchars($userWebsite) ?>" placeholder="https://moeezahmad.techkreative.com"
+                        <input type="url" id="pinterestWebsite" value="<?= htmlspecialchars($userWebsite) ?>" placeholder="https://example.com"
                                class="w-full bg-transparent border-none text-slate-900 dark:text-white text-base font-medium focus:outline-none focus:ring-0 p-0 mt-0.5">
                     </div>
                     <p class="text-xs text-slate-400 dark:text-slate-500 leading-normal px-1">
@@ -332,7 +332,7 @@ if (!is_array($avatarsList)) $avatarsList = [];
                 <div class="space-y-1.5">
                     <div class="pinterest-input-box">
                         <label for="pinterestUsername" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Username</label>
-                        <input type="text" id="pinterestUsername" value="<?= htmlspecialchars($userUsername) ?>" placeholder="moeezahmadtech"
+                        <input type="text" id="pinterestUsername" value="<?= htmlspecialchars($userUsername) ?>" placeholder="yourusername"
                                class="w-full bg-transparent border-none text-slate-900 dark:text-white text-base font-medium focus:outline-none focus:ring-0 p-0 mt-0.5">
                     </div>
                     <p class="text-xs text-slate-400 dark:text-slate-500 leading-normal px-1">
@@ -344,13 +344,13 @@ if (!is_array($avatarsList)) $avatarsList = [];
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="pinterest-input-box">
                         <label for="pinterestCity" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">City</label>
-                        <input type="text" id="pinterestCity" value="<?= htmlspecialchars($userCity) ?>" placeholder="London"
+                        <input type="text" id="pinterestCity" value="<?= htmlspecialchars($userCity) ?>" placeholder="Your city"
                                class="w-full bg-transparent border-none text-slate-900 dark:text-white text-base font-medium focus:outline-none focus:ring-0 p-0 mt-0.5">
                     </div>
 
                     <div class="pinterest-input-box">
                         <label for="pinterestCountry" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Country</label>
-                        <input type="text" id="pinterestCountry" value="<?= htmlspecialchars($userCountry) ?>" placeholder="United Kingdom"
+                        <input type="text" id="pinterestCountry" value="<?= htmlspecialchars($userCountry) ?>" placeholder="Your country"
                                class="w-full bg-transparent border-none text-slate-900 dark:text-white text-base font-medium focus:outline-none focus:ring-0 p-0 mt-0.5">
                     </div>
                 </div>
