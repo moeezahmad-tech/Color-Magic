@@ -151,7 +151,7 @@
         showLoadingState();
 
         var apiPromise = (window.ColorMagic && window.ColorMagic.api)
-            ? window.ColorMagic.api.getPalettes({ limit: 1000 })
+            ? window.ColorMagic.api.getPalettes({ limit: 2000 })
             : fetch('/api/palettes.json').then(function(r){ return r.json(); }).then(function(d){ return { data: d }; });
 
         apiPromise
@@ -159,8 +159,7 @@
                 var data = (result && result.data) ? result.data : result;
                 if (!Array.isArray(data) || data.length === 0) throw new Error('Invalid palette data format');
 
-                // Shuffle then mark duplicate slugs
-                App.palettes = data.sort(function () { return Math.random() - 0.5; });
+                App.palettes = data;
                 if (window.ColorMagic && window.ColorMagic.markDuplicateSlugs) {
                     window.ColorMagic.markDuplicateSlugs(App.palettes);
                 }

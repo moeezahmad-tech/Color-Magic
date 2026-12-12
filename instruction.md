@@ -23,3 +23,25 @@
 - Never hardcode API keys, access tokens, or secrets directly in code files.
 - Keep server-safe configuration in `.env.colormagic` and local admin credentials in `.env.colormagic.admin`.
 
+# How to reduce thinking without losing quality:
+
+## Give decisions, not questions. 
+My prompt already did this with verified overlap numbers, so it does not re-explore. The more facts in the prompt, the less it thinks.
+
+## Scope the files. 
+Tell it exactly which files to touch and forbid repo-wide exploration.
+
+## Split big tasks. 
+One prompt for data merge, second for counts and sitemap, third for redirects. Small tasks think less and fail less.
+
+## Set a thinking budget in the prompt. 
+Add lines like: do not explore alternatives, implement directly, only think about correctness of X.
+
+## Use the right model per task. 
+Mechanical edits on a faster model, architecture and merge logic on the strong model.
+
+## Fresh chat per task. 
+Long chats re-send history every turn, that is silent token burn.
+
+## Acceptance tests in the prompt. 
+When done is defined, it stops earlier instead of polishing forever.

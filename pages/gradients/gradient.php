@@ -59,6 +59,29 @@ function slugify(string $text): string {
 }
 
 $gradientId = $_GET['id'] ?? '';
+$legacyGradientRedirects = [
+    'cg_1' => 'gradient_1',
+    'gradient_79' => 'gradient_68',
+    'wg_1' => 'gradient_62',
+    'wg_3' => 'gradient_64',
+    'wg_5' => 'gradient_22',
+    'cg_58755' => 'gradient_46',
+    'pm_34' => 'pm_20',
+    'pm_35' => 'gradient_54',
+    'pm_62' => 'pm_55',
+    'pm_94' => 'pm_52',
+    'pm_103' => 'pm_23',
+    'pm_122' => 'pm_53',
+    'pm_127' => 'pm_41',
+    'pm_130' => 'pm_71',
+];
+$redirectGradientId = strtolower((string) $gradientId);
+if (isset($legacyGradientRedirects[$redirectGradientId])) {
+    header('HTTP/1.1 301 Moved Permanently');
+    header('Location: ' . ($base ?? '') . '/gradient/' . $legacyGradientRedirects[$redirectGradientId] . '/');
+    exit;
+}
+
 $gradientsFile = __DIR__ . '/../../data/gradients.json';
 $allGradients = file_exists($gradientsFile) ? json_decode(file_get_contents($gradientsFile), true) : [];
 

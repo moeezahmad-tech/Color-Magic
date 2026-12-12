@@ -417,7 +417,7 @@
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
                     <h3 class="font-bold text-base mb-2">How do I identify a color from its code?</h3>
                     <p class="text-sm text-slate-600 dark:text-slate-400">Enter the hex code into the search box above.
-                        Our tool matches it against a database of 1,000+ named colors and shows you the color name,
+                        Our tool matches it against a database of 2,027 named colors and shows you the color name,
                         RGB/HSL values, and a live preview. You can also see the color rendered visually before knowing
                         its name.</p>
                 </div>
@@ -489,7 +489,7 @@
                     "name": "How do I identify a color from its code?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Enter the hex code into the search box. Our tool matches it against a database of 1,000+ named colors and shows you the color name, RGB/HSL values, and a live preview."
+                        "text": "Enter the hex code into the search box. Our tool matches it against a database of 2,027 named colors and shows you the color name, RGB/HSL values, and a live preview."
                     }
                 },
                 {

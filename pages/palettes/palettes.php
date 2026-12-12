@@ -1,4 +1,9 @@
-<?php include '../../components/config.php'; /** @var string $base */ ?>
+<?php
+include '../../components/config.php';
+/** @var string $base */
+$paletteData = json_decode((string) file_get_contents(__DIR__ . '/../../data/palettes.json'), true);
+$paletteCount = number_format(is_array($paletteData) ? count($paletteData) : 0);
+?>
 <!doctype html>
 <html lang="en">
 
@@ -7,7 +12,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Color Magic | Explore Color Palettes</title>
     <meta name="description"
-        content="Explore thousands of professional color palettes with Color Magic — the open-source color tool for designers." />
+        content="Explore <?= $paletteCount ?> professional color palettes with Color Magic — the open-source color tool for designers." />
     <meta name="keywords" content="color palette explorer, color schemes, designer tools, TechKreative" />
     <meta name="author" content="Color Magic" />
     <meta name="robots" content="index, follow" />
@@ -16,15 +21,15 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://colormagic.techkreative.com/palettes/" />
     <meta property="og:title" content="Color Magic | Explore Color Palettes" />
-    <meta property="og:description" content="Explore thousands of professional color palettes with Color Magic." />
+    <meta property="og:description" content="Explore <?= $paletteCount ?> professional color palettes with Color Magic." />
     <meta property="og:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Color Magic | Explore Color Palettes" />
-    <meta name="twitter:description" content="Explore thousands of professional color palettes with Color Magic." />
+    <meta name="twitter:description" content="Explore <?= $paletteCount ?> professional color palettes with Color Magic." />
     <meta name="twitter:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
     <link rel="canonical" href="https://colormagic.techkreative.com/palettes/" />
     <script type="application/ld+json">
-        {"@context":"https://schema.org","@type":"CollectionPage","name":"Color Magic | Explore Color Palettes","url":"https://colormagic.techkreative.com/palettes/","description":"Explore thousands of professional color palettes with Color Magic."}
+        {"@context":"https://schema.org","@type":"CollectionPage","name":"Color Magic | Explore Color Palettes","url":"https://colormagic.techkreative.com/palettes/","description":"Explore <?= $paletteCount ?> professional color palettes with Color Magic."}
     </script>
     <link rel="manifest" href="<?= $base ?>/manifest.json" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -321,7 +326,7 @@
                     Explore Color Palettes
                 </h1>
                 <p class="text-slate-500 dark:text-slate-400 text-base max-w-xl">
-                    Browse thousands of professional color schemes — search by hex,
+                    Browse <?= $paletteCount ?> professional color schemes — search by hex,
                     theme, or style.
                 </p>
             </div>

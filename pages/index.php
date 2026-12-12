@@ -5,11 +5,19 @@ include '../components/config.php';
 // Fast server-side load of featured palettes and gradients for instant rendering & SEO
 $palettesFile = __DIR__ . '/../data/palettes.json';
 $allPalettes = file_exists($palettesFile) ? json_decode((string)file_get_contents($palettesFile), true) : [];
+$allPalettes = is_array($allPalettes) ? $allPalettes : [];
+$paletteCount = number_format(count($allPalettes));
 $featuredPalettes = is_array($allPalettes) ? array_slice($allPalettes, 0, 6) : [];
 
 $gradientsFile = __DIR__ . '/../data/gradients.json';
 $allGradients = file_exists($gradientsFile) ? json_decode((string)file_get_contents($gradientsFile), true) : [];
+$allGradients = is_array($allGradients) ? $allGradients : [];
+$gradientCount = number_format(count($allGradients));
 $featuredGradients = is_array($allGradients) ? array_slice($allGradients, 0, 6) : [];
+
+$colorsFile = __DIR__ . '/../data/color-names.json';
+$allColors = file_exists($colorsFile) ? json_decode((string)file_get_contents($colorsFile), true) : [];
+$colorCount = number_format(is_array($allColors) ? count($allColors) : 0);
 
 function slugify_home(string $text): string {
     return trim(preg_replace('/[^a-z0-9]+/i', '-', strtolower($text)), '-');
@@ -28,7 +36,7 @@ function normalize_hex_home(string $hex): string {
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Color Magic | Color Name Finder, Palette Generator</title>
-    <meta name="description" content="Color Name Finder, Palette Generator for hex lookup, harmonious palettes, 800+ schemes, and 300+ CSS gradients." />
+    <meta name="description" content="Color Name Finder and Palette Generator with <?= $paletteCount ?> palettes, <?= $gradientCount ?> CSS gradients, and <?= $colorCount ?> named colors." />
     <meta name="keywords"
         content="color name finder, hex to color name, color palette generator, css gradients, color theory harmonies, hex color lookup, RGB converter, WCAG contrast checker" />
     <meta name="author" content="Color Magic" />
@@ -41,12 +49,12 @@ function normalize_hex_home(string $hex): string {
     <meta property="og:url" content="https://colormagic.techkreative.com/" />
     <meta property="og:title" content="Color Magic | Color Name Finder & Palette Generator" />
     <meta property="og:description"
-        content="Free color name finder — convert any hex code to its color name, RGB, and HSL. Generate professional palettes, browse 800+ schemes and 300+ CSS gradients." />
+        content="Free color name finder — convert any hex code to its color name, RGB, and HSL. Generate palettes, browse <?= $paletteCount ?> schemes and <?= $gradientCount ?> CSS gradients." />
     <meta property="og:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Color Magic | Color Name Finder & Palette Generator" />
     <meta name="twitter:description"
-        content="Free color name finder & palette generator with 800+ curated palettes, 300+ gradients, and WCAG contrast analysis." />
+        content="Free color name finder and palette generator with <?= $paletteCount ?> palettes, <?= $gradientCount ?> gradients, <?= $colorCount ?> named colors, and WCAG contrast analysis." />
     <meta name="twitter:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
 
     <link rel="canonical" href="https://colormagic.techkreative.com/" />
@@ -249,7 +257,7 @@ function normalize_hex_home(string $hex): string {
             <a href="<?= $base ?>/palettes" class="sb-btn sb-inactive w-full"><span class="sb-icon"><i
                         class="bi bi-palette"></i></span>
                 <div>
-                    <span class="block font-bold">Explore Palettes</span><span class="text-xs opacity-60">800+ curated schemes</span>
+                    <span class="block font-bold">Explore Palettes</span><span class="text-xs opacity-60"><?= $paletteCount ?> color schemes</span>
                 </div>
             </a>
             <a href="<?= $base ?>/gradients" class="sb-btn sb-inactive w-full"><span class="sb-icon"><i
@@ -304,7 +312,7 @@ function normalize_hex_home(string $hex): string {
                 </h1>
 
                 <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-medium max-w-2xl mx-auto lg:mx-0">
-                    Turn any hex code into its verified color name, inspect RGB &amp; HSL metrics, check WCAG contrast accessibility, and explore 800+ designer palettes and 300+ CSS gradients with downloadable high-res posters.
+                    Turn any hex code into its verified color name, inspect RGB &amp; HSL metrics, check WCAG contrast accessibility, and explore <?= $paletteCount ?> designer palettes and <?= $gradientCount ?> CSS gradients with downloadable high-res posters.
                 </p>
 
                 <!-- Interactive Quick Color Lookup Form in Hero -->
@@ -471,7 +479,7 @@ function normalize_hex_home(string $hex): string {
                             <i class="bi bi-palette-fill"></i>
                         </div>
                         <h3 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight group-hover:text-primary transition-colors">
-                            Explore 800+ Palettes
+                            Explore <?= $paletteCount ?> Palettes
                         </h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
                             Browse curated color harmonies across Pastel, Neon, Vintage, and Retro aesthetics with downloadable official posters.
@@ -509,7 +517,7 @@ function normalize_hex_home(string $hex): string {
                             <i class="bi bi-rainbow"></i>
                         </div>
                         <h3 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight group-hover:text-amber-500 transition-colors">
-                            300+ CSS Gradients
+                            <?= $gradientCount ?> CSS Gradients
                         </h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
                             High-contrast, production-ready linear and radial CSS gradients ready for instant copy and paste into your UI.
@@ -528,15 +536,15 @@ function normalize_hex_home(string $hex): string {
         <section class="w-full mb-16 py-6" aria-label="Platform Statistics">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
                 <div class="p-5 md:p-6 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-                    <p class="text-3xl md:text-4xl font-black bg-gradient-to-r from-secondary to-primary bg-clip-text text-transparent">800+</p>
-                    <p class="text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">Curated Palettes</p>
+                    <p class="text-3xl md:text-4xl font-black bg-gradient-to-r from-secondary to-primary bg-clip-text text-transparent"><?= $paletteCount ?></p>
+                    <p class="text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">Palettes</p>
                 </div>
                 <div class="p-5 md:p-6 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-                    <p class="text-3xl md:text-4xl font-black bg-gradient-to-r from-amber-500 to-rose-500 bg-clip-text text-transparent">300+</p>
+                    <p class="text-3xl md:text-4xl font-black bg-gradient-to-r from-amber-500 to-rose-500 bg-clip-text text-transparent"><?= $gradientCount ?></p>
                     <p class="text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">CSS Gradients</p>
                 </div>
                 <div class="p-5 md:p-6 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-                    <p class="text-3xl md:text-4xl font-black bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent">6,000+</p>
+                    <p class="text-3xl md:text-4xl font-black bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent"><?= $colorCount ?></p>
                     <p class="text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">Named Colors</p>
                 </div>
                 <div class="p-5 md:p-6 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
@@ -594,7 +602,7 @@ function normalize_hex_home(string $hex): string {
                     </p>
                 </div>
                 <a href="<?= $base ?>/palettes" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary/80 transition group shrink-0">
-                    <span>Browse All 800+ Palettes</span>
+                    <span>Browse All <?= $paletteCount ?> Palettes</span>
                     <i class="bi bi-arrow-right transition-transform group-hover:translate-x-1"></i>
                 </a>
             </div>
@@ -668,7 +676,7 @@ function normalize_hex_home(string $hex): string {
                     </p>
                 </div>
                 <a href="<?= $base ?>/gradients" class="inline-flex items-center gap-1.5 text-sm font-bold text-amber-500 hover:text-amber-600 transition group shrink-0">
-                    <span>Explore All 300+ Gradients</span>
+                    <span>Explore All <?= $gradientCount ?> Gradients</span>
                     <i class="bi bi-arrow-right transition-transform group-hover:translate-x-1"></i>
                 </a>
             </div>
@@ -1046,7 +1054,7 @@ function normalize_hex_home(string $hex): string {
                             Explore Palettes
                         </h3>
                         <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
-                            Discover over 800+ curated color palettes. Filter by style (Eco, Pastel, Neon, Vintage), save your favorites, and copy hex codes instantly.
+                            Discover <?= $paletteCount ?> curated and legacy color palettes. Filter by style, save your favorites, and copy hex codes instantly.
                         </p>
                     </div>
                     <div class="flex gap-1.5 h-6 rounded-lg overflow-hidden w-full border border-slate-100 dark:border-slate-800">
@@ -1116,7 +1124,7 @@ function normalize_hex_home(string $hex): string {
                             CSS Gradients
                         </h3>
                         <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
-                            Browse 300+ hand-crafted linear and radial CSS gradients. Preview live on canvas and copy production-ready CSS with a single click.
+                            Browse <?= $gradientCount ?> hand-crafted linear and radial CSS gradients. Preview live on canvas and copy production-ready CSS with a single click.
                         </p>
                     </div>
                     <div class="flex gap-1.5 h-6 rounded-lg overflow-hidden w-full border border-slate-100 dark:border-slate-800">
@@ -1266,7 +1274,7 @@ function normalize_hex_home(string $hex): string {
                         <span>How do I find a color's name from its hex code?</span>
                     </h3>
                     <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Enter any hex code in our <a href="<?= $base ?>/find-color" class="text-primary font-semibold hover:underline">Color Finder tool</a> or type it in the hero search box above. Our database maps across 6,000+ official Pantone, standard, and design color names.
+                        Enter any hex code in our <a href="<?= $base ?>/find-color" class="text-primary font-semibold hover:underline">Color Finder tool</a> or type it in the hero search box above. Our database maps across <?= $colorCount ?> standard and design color names.
                     </p>
                 </div>
 
@@ -1339,14 +1347,14 @@ function normalize_hex_home(string $hex): string {
                     Start Designing Your Perfect Color Scheme Today
                 </h2>
                 <p class="text-sm md:text-base text-white/90 leading-relaxed font-medium">
-                    Explore 800+ curated palettes, generate unique schemes with color theory, or find the exact name for any hex code. Free forever.
+                    Explore <?= $paletteCount ?> curated and legacy palettes, generate unique schemes with color theory, or find the exact name for any hex code. Free forever.
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
                     <a href="<?= $base ?>/generate-palette" class="px-7 py-3.5 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl shadow-lg transition">
                         Launch Palette Studio
                     </a>
                     <a href="<?= $base ?>/palettes" class="px-7 py-3.5 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white font-bold rounded-xl border border-white/30 transition">
-                        Browse Palettes (800+)
+                        Browse Palettes (<?= $paletteCount ?>)
                     </a>
                 </div>
             </div>
@@ -1371,7 +1379,7 @@ function normalize_hex_home(string $hex): string {
                     "name": "How do I find a color's name from its hex code?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Enter any hex code in our Color Finder tool or hero search box. Our database maps across 6,000+ official Pantone, standard, and design color names."
+                        "text": "Enter any hex code in our Color Finder tool or hero search box. Our database maps across <?= $colorCount ?> standard and design color names."
                     }
                 },
                 {

@@ -403,7 +403,7 @@
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
                     <h3 class="font-bold text-base mb-2">How to convert hex code to color name?</h3>
                     <p class="text-sm text-slate-600 dark:text-slate-400">Enter the hex code (with or without #) into
-                        the converter above. It looks up the closest named color from a database of 1,000+ entries by
+                        the converter above. It looks up the closest named color from a database of 2,027 entries by
                         measuring the distance between colors in RGB space. The result includes the name, hex, RGB, and
                         HSL values.</p>
                 </div>
@@ -478,7 +478,7 @@
                     "name": "How to convert hex code to color name?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Enter the hex code into the converter. It looks up the closest named color from a database of 1,000+ entries by measuring the distance between colors in RGB space."
+                        "text": "Enter the hex code into the converter. It looks up the closest named color from a database of 2,027 entries by measuring the distance between colors in RGB space."
                     }
                 },
                 {

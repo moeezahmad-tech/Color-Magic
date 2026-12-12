@@ -407,7 +407,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
                 <h3 class="font-bold text-base mb-2">How do I find a color name from its hex code?</h3>
                 <p class="text-sm text-slate-600 dark:text-slate-400">Simply paste or type the hex code (with or without
-                    #) into the input above. Our database of 1,000+ named colors will find the closest match. You can
+                    #) into the input above. Our database of 2,027 named colors will find the closest match. You can
                     also try our <a href="<?= $base ?>/hex-to-color-name" class="text-primary hover:underline">Hex to
                         Color Name Converter</a>.</p>
             </div>
@@ -499,7 +499,7 @@
                     "name": "How do I find a color name from its hex code?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Simply paste or type the hex code (with or without #) into the input. Our database of 1,000+ named colors will find the closest match."
+                        "text": "Simply paste or type the hex code (with or without #) into the input. Our database of 2,027 named colors will find the closest match."
                     }
                 },
                 {

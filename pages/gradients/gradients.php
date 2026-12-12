@@ -1,4 +1,9 @@
-<?php include '../../components/config.php'; /** @var string $base */ ?>
+<?php
+include '../../components/config.php';
+/** @var string $base */
+$gradientData = json_decode((string) file_get_contents(__DIR__ . '/../../data/gradients.json'), true);
+$gradientCount = number_format(is_array($gradientData) ? count($gradientData) : 0);
+?>
 <!doctype html>
 <html lang="en">
 
@@ -7,7 +12,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Color Magic | Explore CSS Gradients</title>
     <meta name="description"
-        content="Browse hundreds of beautiful CSS gradients — linear, radial, and mesh. Copy ready-to-use CSS for your projects." />
+        content="Browse <?= $gradientCount ?> beautiful CSS gradients — linear, radial, and mesh. Copy ready-to-use CSS for your projects." />
     <meta name="keywords" content="css gradients, linear gradient, radial gradient, design tool, TechKreative" />
     <meta name="author" content="Color Magic" />
     <meta name="robots" content="index, follow" />
@@ -17,14 +22,14 @@
     <meta property="og:url" content="https://colormagic.techkreative.com/gradients/" />
     <meta property="og:title" content="Color Magic | Explore CSS Gradients" />
     <meta property="og:description"
-        content="Hundreds of beautiful CSS gradients — linear and radial — ready to copy." />
+        content="Explore <?= $gradientCount ?> beautiful CSS gradients — linear and radial — ready to copy." />
     <meta property="og:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Color Magic | Explore CSS Gradients" />
-    <meta name="twitter:description" content="Browse hundreds of beautiful CSS gradients, ready to copy into your projects." />
+    <meta name="twitter:description" content="Browse <?= $gradientCount ?> beautiful CSS gradients, ready to copy into your projects." />
     <meta name="twitter:image" content="https://colormagic.techkreative.com/assets/images/logo-512.png" />
     <link rel="canonical" href="https://colormagic.techkreative.com/gradients/" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Color Magic | Explore CSS Gradients","url":"https://colormagic.techkreative.com/gradients/","description":"Browse hundreds of beautiful CSS gradients, ready to copy into your projects."}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Color Magic | Explore CSS Gradients","url":"https://colormagic.techkreative.com/gradients/","description":"Browse <?= $gradientCount ?> beautiful CSS gradients, ready to copy into your projects."}</script>
     <link rel="manifest" href="<?= $base ?>/manifest.json" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" href="<?= $base ?>/assets/images/logo.png" />

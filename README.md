@@ -13,14 +13,14 @@ Visit: [colormagic.techkreative.com](https://colormagic.techkreative.com)
 ## Features
 
 ### Explore Palettes (`/palettes`)
-- Browse 150+ professionally curated color palettes
+- Browse 1,006 curated and legacy color palettes
 - Filter by style: Pastel, Vintage, Neon, Minimalist, Earthy, Eco
 - Search palettes by name, theme, or hex code
 - Copy entire palettes or individual swatches to clipboard
 - Save favorites locally with heart toggle
 
 ### CSS Gradients (`/gradients`)
-- Browse 100 hand-crafted CSS gradients (linear & radial)
+- Browse 616 curated and legacy CSS gradients (linear & radial)
 - 10 style categories: Warm, Cool, Purple, Nature, Pink, Dark, Pastel, Neon, Earth, Mono
 - Filter by type (Linear / Radial) and style
 - Live gradient preview cards with copy-ready CSS output
@@ -28,7 +28,7 @@ Visit: [colormagic.techkreative.com](https://colormagic.techkreative.com)
 
 ### Find Color (`/find-color`)
 - Enter any hex code to discover color information
-- Get color names from a curated database of 300+ named colors with alias support
+- Get color names from a database of 2,027 named colors with alias support
 - View RGB, HSL values, luminance, and contrast information
 - Copy hex and RGB values with one click
 
@@ -171,9 +171,9 @@ ColorMagic/
 │       └── static/                     ← Individual weight .ttf files
 │
 ├── data/                               ← Authoritative JSON Datasets (Embedded & Cached)
-│   ├── color-names.json                ← 1,027 named colors
-│   ├── gradients.json                  ← 329 CSS gradients
-│   └── palettes.json                   ← 833 curated palettes
+│   ├── color-names.json                ← 2,027 named colors
+│   ├── gradients.json                  ← 616 tiered CSS gradients
+│   └── palettes.json                   ← 1,006 tiered palettes
 │
 └── sitemaps/                           ← Sub-sitemaps for SEO
     ├── pages.xml                       ← Static page URLs
@@ -192,28 +192,34 @@ Array of palette objects:
 ```json
 [
   {
-    "id": "palette_1",
-    "style": "Eco",
-    "name": "Forest Breath",
-    "colors": ["#1B5E20", "#2E7D32", "#66BB6A", "#C8E6C9"]
+    "id": "curated_palette_1",
+    "style": "Pastel",
+    "name": "Sage Wedding",
+    "colors": ["#2F3E2E", "#95A88A", "#B7C9AD", "#E3B7A7", "#F7F3E9"],
+    "featured": true,
+    "source": "curated-2026",
+    "quality": 1
   }
 ]
 ```
 
-### `api/gradients.json`
+### `data/gradients.json`
 
 Array of gradient objects. Linear gradients include an `angle`, radial gradients include a `shape`:
 
 ```json
 [
   {
-    "id": "gradient_1",
-    "name": "Sunset Blaze",
-    "style": "Warm",
+    "id": "cg_301",
+    "name": "Marigold Afterglow",
+    "style": "Sunset",
     "type": "linear",
-    "colors": ["#FF512F", "#DD2476"],
-    "css": "linear-gradient(135deg, #FF512F, #DD2476)",
-    "angle": 135
+    "colors": ["#ED9E73", "#E84F6A", "#E32BAC"],
+    "css": "linear-gradient(135deg, #ED9E73, #E84F6A, #E32BAC)",
+    "angle": 135,
+    "featured": true,
+    "source": "curated-2026",
+    "quality": 1
   },
   {
     "id": "gradient_4",
@@ -222,7 +228,10 @@ Array of gradient objects. Linear gradients include an `angle`, radial gradients
     "type": "radial",
     "colors": ["#FF5F6D", "#FFC371"],
     "css": "radial-gradient(circle, #FF5F6D, #FFC371)",
-    "shape": "circle"
+    "shape": "circle",
+    "featured": false,
+    "source": "legacy",
+    "quality": 2
   }
 ]
 ```
@@ -242,7 +251,11 @@ Object keyed by 6-digit lowercase hex (no `#`). Each entry has a name and option
   "ff5733": {
     "hex": "ff5733",
     "name": "Cinnabar",
-    "aliases": ["orange-red"]
+    "aliases": ["orange-red"],
+    "slug": "cinnabar",
+    "featured": true,
+    "source": "curated-2026",
+    "quality": 1
   }
 }
 ```

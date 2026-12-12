@@ -197,7 +197,7 @@
             favPalettesGrid.appendChild(
                 buildEmptyState('bi-palette', 'No Saved Palettes Yet',
                     'Start saving palettes by clicking the heart icon on any palette card.',
-                    'Browse 800+ Palettes', 'palettes')
+                    'Browse Palettes', 'palettes')
             );
             return 0;
         }
@@ -227,7 +227,7 @@
             favGradientsGrid.appendChild(
                 buildEmptyState('bi-rainbow', 'No Saved Gradients Yet',
                     'Start saving gradients by clicking the heart icon on any gradient card.',
-                    'Explore 300+ Gradients', 'gradients')
+                    'Explore Gradients', 'gradients')
             );
             return 0;
         }
@@ -245,7 +245,7 @@
         ? window.ColorMagic.api.getColors({ format: 'dict' })
         : fetch('/api/color-names.json').then(function(r){ return r.json(); }).then(function(d){ return { data: d }; });
     var palPromise = (window.ColorMagic && window.ColorMagic.api)
-        ? window.ColorMagic.api.getPalettes({ limit: 1000 })
+        ? window.ColorMagic.api.getPalettes({ limit: 2000 })
         : fetch('/api/palettes.json').then(function(r){ return r.json(); }).then(function(d){ return { data: d }; });
     var gradPromise = (window.ColorMagic && window.ColorMagic.api)
         ? window.ColorMagic.api.getGradients({ limit: 1000 })
@@ -321,7 +321,7 @@
             window.ColorMagic.Favorites.toggleFavorite(paletteId);
             // Re-render palettes
             var pPromise = (window.ColorMagic && window.ColorMagic.api)
-                ? window.ColorMagic.api.getPalettes({ limit: 1000 })
+                ? window.ColorMagic.api.getPalettes({ limit: 2000 })
                 : fetch('/api/palettes.json').then(function(r){ return r.json(); }).then(function(d){ return { data: d }; });
             pPromise.then(function (res) {
                 var data = (res && res.data) ? res.data : (Array.isArray(res) ? res : []);

@@ -605,7 +605,7 @@
         var gradientHexes = gradient.colors.map(function (c) { return c.replace('#', '').toLowerCase(); });
 
         var palPromise = (window.ColorMagic && window.ColorMagic.api)
-            ? window.ColorMagic.api.getPalettes({ limit: 1000 })
+            ? window.ColorMagic.api.getPalettes({ limit: 2000 })
             : fetch('/api/palettes.json').then(function(r){ return r.json(); }).then(function(d){ return { data: d }; });
 
         palPromise

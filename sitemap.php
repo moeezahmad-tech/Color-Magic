@@ -39,6 +39,19 @@ function slugify(string $name): string
     return trim(strtolower((string)preg_replace('/[^a-zA-Z0-9]+/i', '-', $name)), '-');
 }
 
+function shouldEmitUrl(string $url): bool
+{
+    global $emittedUrls;
+    $canonicalUrl = strtolower($url);
+    if (isset($emittedUrls[$canonicalUrl])) {
+        return false;
+    }
+    $emittedUrls[$canonicalUrl] = true;
+    return true;
+}
+
+$emittedUrls = [];
+
 // ── SITEMAP INDEX MODE ────────────────────────────────────────────────────────
 if ($type === 'index') {
     $now = date('Y-m-d');
@@ -89,29 +102,33 @@ if ($includePages) {
         ['path' => 'generate-palette',    'priority' => '0.9', 'freq' => 'weekly',  'file' => 'tools/generate-palette.php'],
         ['path' => 'palette-from-image',  'priority' => '0.9', 'freq' => 'weekly',  'file' => 'tools/palette-from-image.php'],
         ['path' => 'find-color',          'priority' => '0.9', 'freq' => 'weekly',  'file' => 'tools/find-color.php'],
-        ['path' => 'hex-to-color-name',   'priority' => '0.8', 'freq' => 'monthly', 'file' => 'tools/hex-to-color-name.php'],
-        ['path' => 'hex-to-rgb',          'priority' => '0.8', 'freq' => 'monthly', 'file' => 'tools/hex-to-rgb.php'],
-        ['path' => 'what-color-is',       'priority' => '0.8', 'freq' => 'monthly', 'file' => 'tools/what-color-is.php'],
-        ['path' => 'dark-color-finder',   'priority' => '0.8', 'freq' => 'monthly', 'file' => 'tools/dark-color-finder.php'],
-        ['path' => 'brand-color-lookup',  'priority' => '0.8', 'freq' => 'monthly', 'file' => 'tools/brand-color-lookup.php'],
+        ['path' => 'hex-to-color-name',   'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/hex-to-color-name.php'],
+        ['path' => 'hex-to-rgb',          'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/hex-to-rgb.php'],
+        ['path' => 'what-color-is',       'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/what-color-is.php'],
+        ['path' => 'dark-color-finder',   'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/dark-color-finder.php'],
+        ['path' => 'brand-color-lookup',  'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/brand-color-lookup.php'],
         ['path' => 'open-source',         'priority' => '0.8', 'freq' => 'monthly', 'file' => 'info/open-source.php'],
         ['path' => 'about',               'priority' => '0.7', 'freq' => 'monthly', 'file' => 'info/about.php'],
         ['path' => 'contact',             'priority' => '0.7', 'freq' => 'monthly', 'file' => 'info/contact.php'],
         ['path' => 'privacy-policy',      'priority' => '0.5', 'freq' => 'yearly',  'file' => 'info/privacy-policy.php'],
         ['path' => 'terms-and-conditions','priority' => '0.5', 'freq' => 'yearly',  'file' => 'info/terms-and-conditions.php'],
         ['path' => 'cookie-policy',       'priority' => '0.5', 'freq' => 'yearly',  'file' => 'info/cookie-policy.php'],
-        ['path' => 'complementary-colors',       'priority' => '0.8', 'freq' => 'monthly', 'file' => 'harmonies/complementary-colors.php'],
-        ['path' => 'analogous-colors',           'priority' => '0.8', 'freq' => 'monthly', 'file' => 'harmonies/analogous-colors.php'],
-        ['path' => 'triadic-colors',             'priority' => '0.8', 'freq' => 'monthly', 'file' => 'harmonies/triadic-colors.php'],
-        ['path' => 'monochromatic-colors',       'priority' => '0.8', 'freq' => 'monthly', 'file' => 'harmonies/monochromatic-colors.php'],
-        ['path' => 'split-complementary-colors', 'priority' => '0.8', 'freq' => 'monthly', 'file' => 'harmonies/split-complementary-colors.php'],
-        ['path' => 'tetradic-colors',            'priority' => '0.8', 'freq' => 'monthly', 'file' => 'harmonies/tetradic-colors.php'],
+        ['path' => 'complementary-colors',       'priority' => '0.9', 'freq' => 'monthly', 'file' => 'harmonies/complementary-colors.php'],
+        ['path' => 'analogous-colors',           'priority' => '0.9', 'freq' => 'monthly', 'file' => 'harmonies/analogous-colors.php'],
+        ['path' => 'triadic-colors',             'priority' => '0.9', 'freq' => 'monthly', 'file' => 'harmonies/triadic-colors.php'],
+        ['path' => 'monochromatic-colors',       'priority' => '0.9', 'freq' => 'monthly', 'file' => 'harmonies/monochromatic-colors.php'],
+        ['path' => 'split-complementary-colors', 'priority' => '0.9', 'freq' => 'monthly', 'file' => 'harmonies/split-complementary-colors.php'],
+        ['path' => 'tetradic-colors',            'priority' => '0.9', 'freq' => 'monthly', 'file' => 'harmonies/tetradic-colors.php'],
     ];
 
     foreach ($staticPages as $page) {
         $filePath = __DIR__ . '/pages/' . $page['file'];
         $lastmod = file_exists($filePath) ? date('Y-m-d', filemtime($filePath)) : date('Y-m-d');
         $url = $baseUrl . '/' . ($page['path'] !== '' ? $page['path'] . '/' : '');
+        $url = strtolower($url);
+        if (!shouldEmitUrl($url)) {
+            continue;
+        }
 
         echo "  <url>\n";
         echo "    <loc>" . xmlEscape($url) . "</loc>\n";
@@ -130,13 +147,6 @@ if ($includePalettes) {
         $lastmod = date('Y-m-d', filemtime($palettesFile));
 
         if (is_array($palettesData)) {
-            $nameCount = [];
-            foreach ($palettesData as $p) {
-                $name = (string)($p['name'] ?? '');
-                $s = slugify($name);
-                $nameCount[$s] = ($nameCount[$s] ?? 0) + 1;
-            }
-
             foreach ($palettesData as $palette) {
                 $name = (string)($palette['name'] ?? 'Palette');
                 $id = (string)($palette['id'] ?? '');
@@ -145,20 +155,21 @@ if ($includePalettes) {
                 $colorList = implode(', ', $colors);
 
                 $s = slugify($name);
-                if (($nameCount[$s] ?? 0) > 1) {
-                    $s .= '-' . str_replace('palette_', '', $id);
-                }
                 if ($s === '') {
-                    $s = $id;
+                    $s = strtolower($id);
                 }
-                $loc = $baseUrl . '/palette/' . $s . '/';
-                $posterLoc = $baseUrl . '/posters/palettes/' . $s . '.jpg';
+                $loc = strtolower($baseUrl . '/palette/' . $s . '/');
+                if (!shouldEmitUrl($loc)) {
+                    continue;
+                }
+                $posterLoc = strtolower($baseUrl . '/posters/palettes/' . $s . '.jpg');
+                $priority = !empty($palette['featured']) ? '0.8' : '0.5';
 
                 echo "  <url>\n";
                 echo "    <loc>" . xmlEscape($loc) . "</loc>\n";
                 echo "    <lastmod>{$lastmod}</lastmod>\n";
                 echo "    <changefreq>weekly</changefreq>\n";
-                echo "    <priority>0.8</priority>\n";
+                echo "    <priority>{$priority}</priority>\n";
                 echo "    <image:image>\n";
                 echo "      <image:loc>" . xmlEscape($posterLoc) . "</image:loc>\n";
                 echo "      <image:title>" . xmlEscape($name . ' Color Palette Hex Codes') . "</image:title>\n";
@@ -188,14 +199,18 @@ if ($includeGradients) {
                 $colors = (array)($gradient['colors'] ?? []);
                 $colorList = implode(' → ', $colors);
 
-                $loc = $baseUrl . '/gradient/' . $id . '/';
-                $posterLoc = $baseUrl . '/posters/gradients/' . $id . '.jpg';
+                $loc = strtolower($baseUrl . '/gradient/' . $id . '/');
+                if (!shouldEmitUrl($loc)) {
+                    continue;
+                }
+                $posterLoc = strtolower($baseUrl . '/posters/gradients/' . $id . '.jpg');
+                $priority = !empty($gradient['featured']) ? '0.8' : '0.5';
 
                 echo "  <url>\n";
                 echo "    <loc>" . xmlEscape($loc) . "</loc>\n";
                 echo "    <lastmod>{$lastmod}</lastmod>\n";
                 echo "    <changefreq>weekly</changefreq>\n";
-                echo "    <priority>0.7</priority>\n";
+                echo "    <priority>{$priority}</priority>\n";
                 echo "    <image:image>\n";
                 echo "      <image:loc>" . xmlEscape($posterLoc) . "</image:loc>\n";
                 echo "      <image:title>" . xmlEscape($name . ' ' . $type . ' CSS Gradient Poster') . "</image:title>\n";
@@ -218,22 +233,27 @@ if ($includeColors) {
             foreach ($colorsData as $hexKey => $entry) {
                 $cleanHex = strtoupper((string)(is_array($entry) ? ($entry['hex'] ?? $hexKey) : $hexKey));
                 $name = (string)(is_array($entry) ? ($entry['name'] ?? $cleanHex) : $entry);
-                $slug = (string)(is_array($entry) ? ($entry['slug'] ?? slugify($name)) : slugify($name));
+                $slug = strtolower((string)(is_array($entry) ? ($entry['slug'] ?? slugify($name)) : slugify($name)));
 
                 $colorUrl = ($slug !== '')
                     ? $baseUrl . '/color/' . $slug . '/'
                     : $baseUrl . '/color/' . strtolower($cleanHex) . '/';
+                $colorUrl = strtolower($colorUrl);
+                if (!shouldEmitUrl($colorUrl)) {
+                    continue;
+                }
 
                 $posterSlug = ($slug !== '') ? $slug : strtolower($cleanHex);
-                $posterLoc = $baseUrl . '/posters/colors/' . $posterSlug . '.jpg';
+                $posterLoc = strtolower($baseUrl . '/posters/colors/' . $posterSlug . '.jpg');
                 $title = "{$name} (#{$cleanHex}) Color Swatch Poster";
                 $caption = "Pantone style swatch card and color specifications for {$name} (#{$cleanHex}).";
+                $priority = !empty($entry['featured']) ? '0.8' : '0.5';
 
                 echo "  <url>\n";
                 echo "    <loc>" . xmlEscape($colorUrl) . "</loc>\n";
                 echo "    <lastmod>{$lastmod}</lastmod>\n";
                 echo "    <changefreq>weekly</changefreq>\n";
-                echo "    <priority>0.8</priority>\n";
+                echo "    <priority>{$priority}</priority>\n";
                 echo "    <image:image>\n";
                 echo "      <image:loc>" . xmlEscape($posterLoc) . "</image:loc>\n";
                 echo "      <image:title>" . xmlEscape($title) . "</image:title>\n";

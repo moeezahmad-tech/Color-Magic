@@ -23,16 +23,6 @@
 
     var PAGE_SIZE = 30;
 
-    // Fisher-Yates shuffle
-    function shuffle(arr) {
-        var a = arr.slice();
-        for (var i = a.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var t = a[i]; a[i] = a[j]; a[j] = t;
-        }
-        return a;
-    }
-
     // ─── DOM References ───────────────────────────────────────────────────────
 
     var gradientGrid         = document.getElementById('gradientGrid');
@@ -267,7 +257,7 @@
             .then(function (result) {
                 var data = (result && result.data) ? result.data : result;
                 if (!Array.isArray(data) || data.length === 0) throw new Error('Invalid gradient data format');
-                App.gradients = shuffle(data);
+                App.gradients = data;
 
                 // Extract unique styles (preserve order from JSON)
                 var seen = {};

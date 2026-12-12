@@ -93,8 +93,25 @@ window.ColorMagic.getApiUrl = function (endpoint) {
                         continue;
                     }
                 }
-                list.push({ hex: '#' + hex, raw_hex: hex, name: name, slug: slug, aliases: aliases });
+                list.push({
+                    hex: '#' + hex,
+                    raw_hex: hex,
+                    name: name,
+                    slug: slug,
+                    aliases: aliases,
+                    featured: typeof entry === 'object' && entry.featured === true
+                });
             }
+
+            list = list.map(function (color, index) {
+                color._order = index;
+                return color;
+            }).sort(function (a, b) {
+                return Number(b.featured) - Number(a.featured) || a._order - b._order;
+            }).map(function (color) {
+                delete color._order;
+                return color;
+            });
 
             var limit = parseInt(params.limit, 10) || list.length;
             var page = parseInt(params.page, 10) || 1;

@@ -197,6 +197,13 @@ if (file_exists($palettePath)) {
 
 // Canonicalize hex URLs:
 if ($slugParam === '') {
+    // Canonicalize hex casing before redirecting named colors to their slug URLs.
+    if ($hexParam !== '' && $hexParam !== strtolower($hexParam)) {
+        header('HTTP/1.1 301 Moved Permanently');
+        header('Location: ' . $buildRedirectUrl(strtolower($hexParam)));
+        exit;
+    }
+
     // If accessed via hex URL and this color has a named slug, 301 redirect to the slug URL
     if ($colorSlug !== null) {
         header('HTTP/1.1 301 Moved Permanently');
@@ -1398,7 +1405,11 @@ $schema = [
             <h2 id="developer-code-title" class="text-2xl md:text-3xl font-bold tracking-tight mb-2">CSS & Developer Implementation</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Ready-to-use style declarations and utility classes for your web projects.</p>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+            <?php
+            $cssVariableName = 'color-' . ($colorSlug !== null ? $colorSlug : strtolower($normalizedHex));
+            $cssVariables = ':root { --' . $cssVariableName . ': ' . $hexWithHash . '; --' . $cssVariableName . '-contrast: ' . $contrast . '; }';
+            ?>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 font-mono text-xs">
                 <!-- CSS -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
                     <div class="flex items-center justify-between mb-3 font-sans">
@@ -1409,6 +1420,15 @@ $schema = [
 background-color: <?php echo e($hexWithHash); ?>;
 color: <?php echo e($contrast); ?>;
 border-color: <?php echo e($hexWithHash); ?>;</code></pre>
+                </div>
+
+                <!-- CSS Variables -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-3 font-sans">
+                        <span class="font-bold text-slate-700 dark:text-slate-200 text-sm">CSS Variables</span>
+                        <button type="button" class="copy-btn px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-primary hover:text-white transition font-medium" data-copy="<?php echo e($cssVariables); ?>">Copy</button>
+                    </div>
+                    <pre class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl overflow-x-auto text-slate-700 dark:text-slate-300"><code><?php echo e($cssVariables); ?></code></pre>
                 </div>
 
                 <!-- Tailwind -->

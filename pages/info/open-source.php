@@ -282,7 +282,7 @@
                         </li>
                         <li class="flex items-start gap-2">
                             <i class="bi bi-check-circle-fill text-primary mt-1"></i>
-                            <span>Get color names from 300+ named colors</span>
+                            <span>Get color names from 2,027 named colors</span>
                         </li>
                         <li class="flex items-start gap-2">
                             <i class="bi bi-check-circle-fill text-primary mt-1"></i>

@@ -171,7 +171,7 @@
         if (!palette) {
             try {
                 const palPromise = (window.ColorMagic && window.ColorMagic.api)
-                    ? window.ColorMagic.api.getPalettes({ limit: 1000 })
+                    ? window.ColorMagic.api.getPalettes({ limit: 2000 })
                     : fetch('/api/palettes.json').then(r => r.json()).then(d => ({ data: d }));
 
                 const result = await palPromise;
