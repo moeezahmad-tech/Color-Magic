@@ -38,6 +38,8 @@ RewriteRule ^(.+)\.(php|html)$ https://%{HTTP_HOST}/$1 [R=301,L,NC]
 RewriteRule ^$ pages/index.php [L]
 
 # Canonical trailing slash for index and tool pages (before internal rewrites)
+RewriteCond %{THE_REQUEST} \s/+((rgb-to-hex|contrast-checker))[\s?] [NC]
+RewriteRule ^(rgb-to-hex|contrast-checker)$ https://%{HTTP_HOST}/$1/ [R=301,L,NE]
 RewriteCond %{THE_REQUEST} \s/+((palettes|gradients|hex-to-color-name|generate-palette|palette-from-image|find-color|profile|favorites|saved|login|open-source|hex-to-rgb|what-color-is|dark-color-finder|brand-color-lookup|about|contact|privacy-policy|terms-and-conditions|terms|cookie-policy|complementary-colors|analogous-colors|triadic-colors|monochromatic-colors|split-complementary-colors|tetradic-colors))([\s?]) [NC]
 RewriteRule ^(palettes|gradients|hex-to-color-name|generate-palette|palette-from-image|find-color|profile|favorites|saved|login|open-source|hex-to-rgb|what-color-is|dark-color-finder|brand-color-lookup|about|contact|privacy-policy|terms-and-conditions|terms|cookie-policy|complementary-colors|analogous-colors|triadic-colors|monochromatic-colors|split-complementary-colors|tetradic-colors)$ https://%{HTTP_HOST}/$1/ [R=301,L,NE]
 
@@ -99,6 +101,8 @@ RewriteRule ^login/?$ pages/account/login.php [L]
 RewriteRule ^open-source/?$ pages/info/open-source.php [L]
 RewriteRule ^hex-to-color-name/?$ pages/tools/hex-to-color-name.php [L]
 RewriteRule ^hex-to-rgb/?$ pages/tools/hex-to-rgb.php [L]
+RewriteRule ^rgb-to-hex/?$ pages/tools/rgb-to-hex.php [L]
+RewriteRule ^contrast-checker/?$ pages/tools/contrast-checker.php [L]
 RewriteRule ^what-color-is/?$ pages/tools/what-color-is.php [L]
 RewriteRule ^dark-color-finder/?$ pages/tools/dark-color-finder.php [L]
 RewriteRule ^brand-color-lookup/?$ pages/tools/brand-color-lookup.php [L]

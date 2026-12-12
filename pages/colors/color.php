@@ -1536,13 +1536,21 @@ border-[<?php echo e($hexWithHash); ?>]</code></pre>
         <section class="mt-8 md:mt-12 mb-8" aria-labelledby="related-tools-title">
             <h2 id="related-tools-title" class="text-xl md:text-2xl font-bold tracking-tight mb-4">Related Color Tools
             </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <a href="<?php echo e($assetBase); ?>/hex-to-rgb"
                     class="flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 hover:shadow-md transition">
                     <i class="bi bi-sliders text-secondary text-lg"></i>
                     <div>
                         <p class="font-bold text-sm">Hex to RGB Converter</p>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Convert this color to RGB instantly</p>
+                    </div>
+                </a>
+                <a href="<?php echo e($assetBase); ?>/contrast-checker/"
+                    class="flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 hover:shadow-md transition">
+                    <i class="bi bi-universal-access text-violet-500 text-lg"></i>
+                    <div>
+                        <p class="font-bold text-sm">Contrast Checker</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Check this color's text contrast</p>
                     </div>
                 </a>
                 <a href="<?php echo e($assetBase); ?>/find-color"

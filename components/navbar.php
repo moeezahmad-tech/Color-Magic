@@ -70,6 +70,14 @@ $navName = $navUser['name'] ?? 'User';
                             <i class="bi bi-sliders text-secondary"></i>
                             <span>Hex to RGB</span>
                         </a>
+                        <a href="<?= $base ?>/rgb-to-hex/" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-secondary transition-colors">
+                            <i class="bi bi-arrow-left-right text-secondary"></i>
+                            <span>RGB to Hex</span>
+                        </a>
+                        <a href="<?= $base ?>/contrast-checker/" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-violet-500 transition-colors">
+                            <i class="bi bi-universal-access text-violet-500"></i>
+                            <span>Contrast Checker</span>
+                        </a>
                         <a href="<?= $base ?>/what-color-is" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors">
                             <i class="bi bi-question-circle text-amber-500"></i>
                             <span>What Color Is This?</span>

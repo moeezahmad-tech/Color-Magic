@@ -36,6 +36,10 @@
                     </li>
                     <li><a href="<?= $base ?>/hex-to-rgb"
                             class="text-sm text-slate-500 hover:text-primary transition-colors">Hex to RGB</a></li>
+                    <li><a href="<?= $base ?>/rgb-to-hex/"
+                            class="text-sm text-slate-500 hover:text-primary transition-colors">RGB to Hex</a></li>
+                    <li><a href="<?= $base ?>/contrast-checker/"
+                            class="text-sm text-slate-500 hover:text-primary transition-colors">Contrast Checker</a></li>
                     <li><a href="<?= $base ?>/what-color-is"
                             class="text-sm text-slate-500 hover:text-primary transition-colors">What Color Is This?</a>
                     </li>

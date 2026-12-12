@@ -419,6 +419,11 @@
                     <i class="bi bi-tag text-primary text-lg"></i>
                     <span class="text-sm font-semibold">Hex to Color Name</span>
                 </a>
+                <a href="<?= $base ?>/rgb-to-hex/"
+                    class="flex items-center gap-3 p-3 bg-white dark:bg-slate-800 rounded-xl hover:shadow-md transition">
+                    <i class="bi bi-arrow-left-right text-secondary text-lg"></i>
+                    <span class="text-sm font-semibold">RGB to Hex</span>
+                </a>
                 <a href="<?= $base ?>/generate-palette"
                     class="flex items-center gap-3 p-3 bg-white dark:bg-slate-800 rounded-xl hover:shadow-md transition">
                     <i class="bi bi-stars text-secondary text-lg"></i>

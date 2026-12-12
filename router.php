@@ -7,6 +7,13 @@
 $rawUri = $_SERVER['REQUEST_URI'] ?? '/';
 $uriPath = parse_url($rawUri, PHP_URL_PATH) ?? '/';
 $uriPath = rawurldecode($uriPath);
+$canonicalToolPath = strtolower(rtrim($uriPath, '/'));
+if (in_array($canonicalToolPath, ['/rgb-to-hex', '/contrast-checker'], true) && substr($uriPath, -1) !== '/') {
+    $query = parse_url($rawUri, PHP_URL_QUERY);
+    http_response_code(301);
+    header('Location: ' . $canonicalToolPath . '/' . ($query !== null ? '?' . $query : ''));
+    exit;
+}
 $path = trim($uriPath, '/');
 
 if (strcasecmp($path, 'verify-human') === 0) {
@@ -166,6 +173,8 @@ $staticPages = [
     'open-source'        => __DIR__ . '/pages/info/open-source.php',
     'hex-to-color-name'  => __DIR__ . '/pages/tools/hex-to-color-name.php',
     'hex-to-rgb'         => __DIR__ . '/pages/tools/hex-to-rgb.php',
+    'rgb-to-hex'         => __DIR__ . '/pages/tools/rgb-to-hex.php',
+    'contrast-checker'   => __DIR__ . '/pages/tools/contrast-checker.php',
     'what-color-is'      => __DIR__ . '/pages/tools/what-color-is.php',
     'dark-color-finder'  => __DIR__ . '/pages/tools/dark-color-finder.php',
     'brand-color-lookup' => __DIR__ . '/pages/tools/brand-color-lookup.php',

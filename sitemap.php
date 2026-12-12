@@ -104,6 +104,8 @@ if ($includePages) {
         ['path' => 'find-color',          'priority' => '0.9', 'freq' => 'weekly',  'file' => 'tools/find-color.php'],
         ['path' => 'hex-to-color-name',   'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/hex-to-color-name.php'],
         ['path' => 'hex-to-rgb',          'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/hex-to-rgb.php'],
+        ['path' => 'rgb-to-hex',          'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/rgb-to-hex.php'],
+        ['path' => 'contrast-checker',    'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/contrast-checker.php'],
         ['path' => 'what-color-is',       'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/what-color-is.php'],
         ['path' => 'dark-color-finder',   'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/dark-color-finder.php'],
         ['path' => 'brand-color-lookup',  'priority' => '0.9', 'freq' => 'monthly', 'file' => 'tools/brand-color-lookup.php'],
