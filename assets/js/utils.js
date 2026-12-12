@@ -256,7 +256,7 @@ window.ColorMagic.getApiUrl = function (endpoint) {
 })();
 
 /**
- * Returns true if a hex color is perceptually light.
+ * Returns true when black provides stronger WCAG contrast than white.
  * @param {string} hex - e.g. "#EC4899"
  */
 window.ColorMagic.isLightColor = function (hex) {
@@ -267,7 +267,12 @@ window.ColorMagic.isLightColor = function (hex) {
     const r = parseInt(hex.slice(0, 2), 16);
     const g = parseInt(hex.slice(2, 4), 16);
     const b = parseInt(hex.slice(4, 6), 16);
-    return (r * 299 + g * 587 + b * 114) / 1000 > 155;
+    const linear = [r, g, b].map(function (value) {
+        const channel = value / 255;
+        return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+    });
+    const L = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+    return (1.05 / (L + 0.05)) < ((L + 0.05) / 0.05);
 };
 
 /**

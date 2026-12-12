@@ -76,13 +76,18 @@
         return { h: h * 360, s: s * 100, l: l * 100 };
     }
 
-    function getPerceivedLuminance(hex) {
+    function getRelativeLuminance(hex) {
         const { r, g, b } = hexToRgb(hex);
-        return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const linear = [r, g, b].map(value => {
+            const channel = value / 255;
+            return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+        });
+        return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
     }
 
     function getBestContrast(hex) {
-        return getPerceivedLuminance(hex) > 0.62 ? 'Dark text' : 'White text';
+        const L = getRelativeLuminance(hex);
+        return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.05) ? 'White text' : 'Black text';
     }
 
     // ── History ───────────────────────────────────────────────────────────────
@@ -203,7 +208,7 @@
         const colorImageUrl = `https://colormagic.techkreative.com/colorImage.php?hex=${cleanHex}`;
         const rgbText  = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
         const hslText  = `${Math.round(hsl.h)}°, ${Math.round(hsl.s)}%, ${Math.round(hsl.l)}%`;
-        const contrastColor = (contrast === 'White text' || contrast === 'White') ? '#FFFFFF' : '#111111';
+        const contrastColor = contrast === 'White text' ? '#FFFFFF' : '#000000';
 
         colorResultsGrid.innerHTML = '';
 

@@ -35,7 +35,15 @@
 
     function getLuminance(hex) {
         var c = hexToRgb(hex);
-        return Math.round((0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 2.55);
+        var linear = [c.r, c.g, c.b].map(function (value) {
+            var channel = value / 255;
+            return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+        });
+        return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+    }
+
+    function bestContrastText(luminance) {
+        return (1.05 / (luminance + 0.05)) >= ((luminance + 0.05) / 0.05) ? '#FFFFFF' : '#000000';
     }
 
     function copyToClipboard(text, btn, origHTML) {
@@ -189,14 +197,13 @@
             totalLum += getLuminance(hex);
         });
         var avgLum = totalLum / Math.max(g.colors.length, 1);
-        var isLight = avgLum > 62;
+        var textColor = bestContrastText(avgLum);
         var heroOverlay = document.getElementById('heroOverlayText');
         if (heroOverlay) {
-            if (isLight) {
-                heroOverlay.style.color = '#0f172a';
+            heroOverlay.style.color = textColor;
+            if (textColor === '#000000') {
                 heroOverlay.style.textShadow = '0 1px 3px rgba(255,255,255,0.75)';
             } else {
-                heroOverlay.style.color = '#FFFFFF';
                 heroOverlay.style.textShadow = '0 2px 10px rgba(0,0,0,0.55)';
             }
         }

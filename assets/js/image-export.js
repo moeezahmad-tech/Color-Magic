@@ -25,7 +25,13 @@
     }
 
     function bestTextColor(hex) {
-        return getLuminance(hex) > 0.62 ? '#1e293b' : '#ffffff';
+        var c = hexToRgb(hex);
+        var linear = [c.r, c.g, c.b].map(function (value) {
+            var channel = value / 255;
+            return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+        });
+        var L = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+        return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.05) ? '#FFFFFF' : '#000000';
     }
 
     function toTitleCase(str) {
@@ -113,9 +119,7 @@
             ctx.fillRect(0, y0, W, y1 - y0);
 
             // Text contrast for this band
-            var lum = getLuminance(hex);
-            var isLight = lum > 0.60;
-            var textColor = isLight ? '#111827' : '#FFFFFF';
+            var textColor = bestTextColor(hex);
 
             // Clean HEX code near bottom-left of band
             var cleanHex = hex.replace('#', '').toUpperCase();
@@ -138,9 +142,7 @@
         var topPadX = 100;
         var topPadY = 74;
         var firstColor = colors[0] || '#ffffff';
-        var firstLum = getLuminance(firstColor);
-        var firstIsLight = firstLum > 0.60;
-        var topTextColor = firstIsLight ? '#111827' : '#FFFFFF';
+        var topTextColor = bestTextColor(firstColor);
 
         ctx.save();
         ctx.shadowColor = 'transparent';
@@ -169,12 +171,11 @@
 
         // 3. Last Band Bottom: Website URL at bottom-right
         var lastColor = colors[colors.length - 1] || '#000000';
-        var lastLum = getLuminance(lastColor);
-        var lastIsLight = lastLum > 0.60;
-        var urlTextColor = lastIsLight ? 'rgba(17, 24, 39, 0.72)' : 'rgba(255, 255, 255, 0.78)';
+        var urlTextColor = bestTextColor(lastColor);
+        var lastIsBlackText = urlTextColor === '#000000';
 
         ctx.save();
-        ctx.shadowColor = lastIsLight ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.25)';
+        ctx.shadowColor = lastIsBlackText ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.25)';
         ctx.shadowBlur = 6;
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = 2;
@@ -304,10 +305,10 @@
         ctx.fillRect(0, 0, W, H);
 
         // Contrast calculation for high legibility
-        var isLight = getLuminance(hex) > 0.62;
-        var textPrimary = isLight ? '#111827' : '#FFFFFF';
-        var textSecondary = isLight ? 'rgba(17, 24, 39, 0.88)' : 'rgba(255, 255, 255, 0.92)';
-        var textMuted = isLight ? 'rgba(17, 24, 39, 0.55)' : 'rgba(255, 255, 255, 0.60)';
+        var textPrimary = bestTextColor(hex);
+        var isBlackText = textPrimary === '#000000';
+        var textSecondary = isBlackText ? 'rgba(0, 0, 0, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+        var textMuted = isBlackText ? 'rgba(0, 0, 0, 0.55)' : 'rgba(255, 255, 255, 0.60)';
 
         // ─── Swatch Card Layout ─────────────────────────────────────────────
         var startX = 220;
@@ -437,8 +438,7 @@
         // 1b. Brand Tag & Gradient Title (Top-Left of Gradient Box)
         var topPadX = 92;
         var topPadY = 104;
-        var firstColorLum = getLuminance(colors[0]);
-        var topTitleColor = firstColorLum > 0.85 ? '#111827' : '#FFFFFF';
+        var topTitleColor = bestTextColor(colors[0]);
 
         ctx.save();
         ctx.shadowColor = 'transparent';
@@ -467,8 +467,7 @@
 
         // 1c. Website Link on the bottom-right corner of the gradient color box (NOT on the solid color bottom box)
         var lastColor = colors[colors.length - 1] || '#000000';
-        var lastColorLum = getLuminance(lastColor);
-        var urlColor = lastColorLum > 0.80 ? 'rgba(17, 24, 39, 0.75)' : 'rgba(255, 255, 255, 0.82)';
+        var urlColor = bestTextColor(lastColor);
 
         ctx.save();
         ctx.shadowColor = 'transparent';
@@ -529,11 +528,9 @@
             ctx.fillStyle = hex;
             ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
 
-            // Text contrast: luminance > 0.50 is light background => dark text
-            var lum = getLuminance(hex);
-            var isDarkText = lum > 0.50;
-            var textColor = isDarkText ? '#111827' : '#FFFFFF';
-            var labelColor = isDarkText ? 'rgba(17, 24, 39, 0.72)' : 'rgba(255, 255, 255, 0.75)';
+            var textColor = bestTextColor(hex);
+            var isBlackText = textColor === '#000000';
+            var labelColor = isBlackText ? 'rgba(0, 0, 0, 0.72)' : 'rgba(255, 255, 255, 0.75)';
 
             // Generous padding matching reference
             var padX = Math.max(36, Math.min(76, Math.round(rect.w * 0.08)));

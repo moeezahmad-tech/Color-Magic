@@ -25,3 +25,4 @@ assets/generated/
 # Cloudflare CLI & Wrangler
 .cloudflare/
 .wrangler/
+cloudflare-setting.md

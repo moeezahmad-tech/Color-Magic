@@ -234,7 +234,7 @@
                     </h1>
                     <p class="text-slate-600 dark:text-slate-300 text-base max-w-lg">
                         Enter any hex code and instantly discover its human-readable color name. Our database includes
-                        over 1,000 named colors — from Alice Blue to Zinc, and everything in between.
+                        2,027 named colors — from Alice Blue to Zinc, and everything in between.
                     </p>
                 </div>
                 <div class="shrink-0 flex flex-col items-center gap-2">
@@ -385,7 +385,7 @@
             </p>
             <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
                 Named colors come from standardized lists like CSS/X11 colors, as well as curated design palettes. While
-                not every hex code has an exact name, our tool identifies the closest match from over 1,000 named
+                not every hex code has an exact name, our tool identifies the closest match from 2,027 named
                 entries.
             </p>
         </div>
@@ -423,7 +423,7 @@
                 </div>
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
                     <h3 class="font-bold text-base mb-2">How many hex colors have names?</h3>
-                    <p class="text-sm text-slate-600 dark:text-slate-400">Our database contains over 1,000 named colors.
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Our database contains 2,027 named colors.
                         While there are 16,777,216 possible hex combinations, only a fraction have widely recognized
                         names. For unnamed colors, our tool finds the closest named match so you always get a useful
                         result.</p>
@@ -502,7 +502,7 @@
                     "name": "How many hex colors have names?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Our database contains over 1,000 named colors. While there are 16,777,216 possible hex combinations, only a fraction have widely recognized names."
+                        "text": "Our database contains 2,027 named colors. While there are 16,777,216 possible hex combinations, only a fraction have widely recognized names."
                     }
                 }
             ]

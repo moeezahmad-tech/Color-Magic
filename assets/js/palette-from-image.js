@@ -287,9 +287,13 @@
         return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
     }
 
-    function getContrastYIQ(r, g, b) {
-        const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-        return yiq >= 128 ? '#000000' : '#FFFFFF';
+    function getBestContrastText(r, g, b) {
+        const linear = [r, g, b].map(value => {
+            const channel = value / 255;
+            return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+        });
+        const L = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+        return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.05) ? '#FFFFFF' : '#000000';
     }
 
     function getColorName(h, s, l) {
@@ -326,7 +330,7 @@
                 hsl,
                 name: getColorName(hsl.h, hsl.s, hsl.l),
                 pct,
-                textColor: getContrastYIQ(c.r, c.g, c.b)
+                textColor: getBestContrastText(c.r, c.g, c.b)
             };
         });
 
@@ -344,7 +348,7 @@
 
         const isLight = (hex) => {
             const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
-            return ((r*299)+(g*587)+(b*114))/1000 >= 128;
+            return getBestContrastText(r, g, b) === '#000000';
         };
 
         const swatchesHTML = colors.map(c => {

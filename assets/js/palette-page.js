@@ -303,31 +303,18 @@
         });
 
         // Contrast Preview Cards
-        // Check if both colors are dark; if so, pick a white/light color from the palette,
-        // or fall back to white (#FFFFFF). Symmetrically handle if both colors are light.
-        const isFirstDark = getLuminance(firstColor) < 0.45;
-        const isLastDark = getLuminance(lastColor) < 0.45;
-
-        let textA = lastColor;
-        let textB = firstColor;
-
-        if (isFirstDark && isLastDark) {
-            const lightColorInPalette = colorList
-                .filter(c => getLuminance(c) >= 0.60)
-                .sort((a, b) => getLuminance(b) - getLuminance(a))[0];
-
-            const replacementLight = lightColorInPalette || '#FFFFFF';
-            textA = replacementLight;
-            textB = replacementLight;
-        } else if (!isFirstDark && !isLastDark) {
-            const darkColorInPalette = colorList
-                .filter(c => getLuminance(c) <= 0.35)
-                .sort((a, b) => getLuminance(a) - getLuminance(b))[0];
-
-            const replacementDark = darkColorInPalette || '#0F172A';
-            textA = replacementDark;
-            textB = replacementDark;
+        function bestContrastText(hex) {
+            const rgb = hex.replace('#', '').match(/.{2}/g).map(value => parseInt(value, 16));
+            const linear = rgb.map(value => {
+                const channel = value / 255;
+                return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+            });
+            const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+            return (1.05 / (luminance + 0.05)) >= ((luminance + 0.05) / 0.05) ? '#FFFFFF' : '#000000';
         }
+
+        const textA = bestContrastText(firstColor);
+        const textB = bestContrastText(lastColor);
 
         if (contrastCardA) {
             contrastCardA.style.backgroundColor = firstColor;

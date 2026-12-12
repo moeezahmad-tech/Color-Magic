@@ -130,13 +130,14 @@
         return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
     }
 
-    function getContrastYIQ(hex) {
-        hex = hex.replace('#', '');
-        const r = parseInt(hex.substr(0, 2), 16);
-        const g = parseInt(hex.substr(2, 2), 16);
-        const b = parseInt(hex.substr(4, 2), 16);
-        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-        return yiq >= 128 ? '#000000' : '#FFFFFF';
+    function getBestContrastText(hex) {
+        const rgb = hex.replace('#', '').match(/.{2}/g).map(value => parseInt(value, 16));
+        const linear = rgb.map(value => {
+            const channel = value / 255;
+            return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+        });
+        const L = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+        return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.05) ? '#FFFFFF' : '#000000';
     }
 
     function hexToRgb(hex) {
@@ -250,7 +251,7 @@
                 name: getColorName(finalH, s, l),
                 rgb: hexToRgb(hex.slice(1)),
                 hsl: { h: Math.round(finalH), s: Math.round(s), l: Math.round(l) },
-                textColor: getContrastYIQ(hex)
+                textColor: getBestContrastText(hex)
             };
         });
 
@@ -262,7 +263,7 @@
                 name: getColorName(hsl.h, hsl.s, hsl.l),
                 rgb: hexToRgb(hex),
                 hsl: { h: Math.round(hsl.h), s: Math.round(hsl.s), l: Math.round(hsl.l) },
-                textColor: getContrastYIQ(fullHex)
+                textColor: getBestContrastText(fullHex)
             };
         });
 

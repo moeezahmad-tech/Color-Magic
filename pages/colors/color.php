@@ -72,15 +72,10 @@ function relativeLuminance(string $hex): float
     return ($linear[0] * 0.2126) + ($linear[1] * 0.7152) + ($linear[2] * 0.0722);
 }
 
-function getPerceivedLuminance(string $hex): float
-{
-    $rgb = hexToRgb($hex);
-    return (0.299 * $rgb['r'] + 0.587 * $rgb['g'] + 0.114 * $rgb['b']) / 255;
-}
-
 function bestContrastText(string $hex): string
 {
-    return getPerceivedLuminance($hex) > 0.62 ? '#111111' : '#FFFFFF';
+    $L = relativeLuminance($hex);
+    return (1.05 / ($L + 0.05)) >= (($L + 0.05) / 0.05) ? '#FFFFFF' : '#000000';
 }
 
 function colorDistanceSq(string $hexA, string $hexB): int
@@ -610,7 +605,7 @@ $faqItems = [
     ],
     [
         'q' => "Is $hexWithHash accessible under WCAG 2.1 contrast guidelines?",
-        'a' => "On a pure white background (#FFFFFF), $hexWithHash has a contrast ratio of {$contrastWithWhite}:1 (" . ($whitePassesAA ? 'Passes AA' : 'Fails AA') . "). On a black background (#000000), it achieves a {$contrastWithBlack}:1 contrast ratio (" . ($blackPassesAA ? 'Passes AA' : 'Fails AA') . "). The most legible text overlay for this color is " . ($contrast === '#FFFFFF' ? 'White text (#FFFFFF)' : 'Dark text (#111111)') . "."
+        'a' => "On a pure white background (#FFFFFF), $hexWithHash has a contrast ratio of {$contrastWithWhite}:1 (" . ($whitePassesAA ? 'Passes AA' : 'Fails AA') . "). On a black background (#000000), it achieves a {$contrastWithBlack}:1 contrast ratio (" . ($blackPassesAA ? 'Passes AA' : 'Fails AA') . "). The most legible text overlay for this color is " . ($contrast === '#FFFFFF' ? 'White text (#FFFFFF)' : 'Black text (#000000)') . "."
     ]
 ];
 
@@ -1028,7 +1023,7 @@ $schema = [
                                 <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Contrast</span>
                                 <span class="w-2.5 h-2.5 rounded-full border border-slate-300 dark:border-slate-600 shadow-sm" style="background-color: <?php echo $contrast; ?>;"></span>
                             </div>
-                            <p class="font-bold text-xs sm:text-[11px] md:text-xs lg:text-[13px] xl:text-sm mt-1.5 whitespace-nowrap tracking-tight"><?php echo $contrast === '#FFFFFF' ? 'White text' : 'Dark text'; ?></p>
+                            <p class="font-bold text-xs sm:text-[11px] md:text-xs lg:text-[13px] xl:text-sm mt-1.5 whitespace-nowrap tracking-tight"><?php echo $contrast === '#FFFFFF' ? 'White text (#FFFFFF)' : 'Black text (#000000)'; ?></p>
                         </div>
                     </div>
                     <div class="h-4 mt-1.5">
@@ -1353,11 +1348,11 @@ $schema = [
                     </div>
                 </div>
 
-                <!-- Dark text on Color -->
-                <div class="rounded-2xl p-5 shadow-sm border border-slate-200/60 dark:border-slate-800 flex flex-col justify-between" style="background-color: <?php echo e($hexWithHash); ?>; color: #0F172A;">
+                <!-- Black text on Color -->
+                <div class="rounded-2xl p-5 shadow-sm border border-slate-200/60 dark:border-slate-800 flex flex-col justify-between" style="background-color: <?php echo e($hexWithHash); ?>; color: #000000;">
                     <div>
                         <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs uppercase font-bold tracking-wider opacity-90">Dark on Color</span>
+                            <span class="text-xs uppercase font-bold tracking-wider opacity-90">Black on Color</span>
                             <span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-white/30"><?php echo e($contrastWithBlack); ?>:1</span>
                         </div>
                         <p class="text-sm font-semibold leading-relaxed">Sample headline text for readability.</p>
