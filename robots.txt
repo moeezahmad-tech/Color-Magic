@@ -4,4 +4,22 @@ Allow: /
 # Private admin backend
 Disallow: /admin/
 
+User-agent: ClaudeBot
+Disallow: /color/
+Disallow: /palette/
+Disallow: /gradient/
+Disallow: /posters/
+
+User-agent: ExaSearchBot
+Disallow: /color/
+Disallow: /palette/
+Disallow: /gradient/
+Disallow: /posters/
+
+User-agent: ExaSearchBot-Images
+Disallow: /color/
+Disallow: /palette/
+Disallow: /gradient/
+Disallow: /posters/
+
 Sitemap: https://colormagic.techkreative.com/sitemap.xml
