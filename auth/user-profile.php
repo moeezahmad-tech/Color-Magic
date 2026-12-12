@@ -67,7 +67,6 @@ if ($method === 'POST') {
 
     // Synchronize session
     $_SESSION['user']['name'] = $updatedUser['name'];
-    $_SESSION['user']['username'] = $updatedUser['username'];
     $_SESSION['user']['pronouns'] = $updatedUser['pronouns'];
     $_SESSION['user']['avatar'] = $avatar;
     $_SESSION['user']['city'] = $updatedUser['city'];

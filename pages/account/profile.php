@@ -328,18 +328,6 @@ if (!is_array($avatarsList)) $avatarsList = [];
                     </p>
                 </div>
 
-                <!-- Username -->
-                <div class="space-y-1.5">
-                    <div class="pinterest-input-box">
-                        <label for="pinterestUsername" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Username</label>
-                        <input type="text" id="pinterestUsername" value="<?= htmlspecialchars($userUsername) ?>" placeholder="yourusername"
-                               class="w-full bg-transparent border-none text-slate-900 dark:text-white text-base font-medium focus:outline-none focus:ring-0 p-0 mt-0.5">
-                    </div>
-                    <p class="text-xs text-slate-400 dark:text-slate-500 leading-normal px-1">
-                        colormagic.techkreative.com/@<span id="previewUsernameLabel" class="font-medium text-slate-600 dark:text-slate-300"><?= htmlspecialchars($userUsername ?: 'username') ?></span>
-                    </p>
-                </div>
-
                 <!-- Location: City & Country (Side-by-Side) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="pinterest-input-box">
@@ -628,17 +616,6 @@ if (!is_array($avatarsList)) $avatarsList = [];
             });
         });
 
-        // Live preview of username
-        var usernameInput = document.getElementById('pinterestUsername');
-        var previewLabel = document.getElementById('previewUsernameLabel');
-        if (usernameInput && previewLabel) {
-            usernameInput.addEventListener('input', function() {
-                var clean = this.value.replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase();
-                this.value = clean;
-                previewLabel.textContent = clean || 'username';
-            });
-        }
-
         // ── 2. Avatar Modal Helpers ─────────────────────────────────────────
         function openAvatarModal() {
             var modal = document.getElementById('avatarModal');
@@ -741,7 +718,6 @@ if (!is_array($avatarsList)) $avatarsList = [];
                 about: (document.getElementById('pinterestAbout').value || '').trim(),
                 pronouns: (document.getElementById('pinterestPronouns').value || '').trim(),
                 website: (document.getElementById('pinterestWebsite').value || '').trim(),
-                username: (document.getElementById('pinterestUsername').value || '').trim(),
                 city: (document.getElementById('pinterestCity').value || '').trim(),
                 country: (document.getElementById('pinterestCountry').value || '').trim(),
                 avatar: selectedAvatarFile
@@ -757,10 +733,8 @@ if (!is_array($avatarsList)) $avatarsList = [];
                 document.getElementById('pinterestAbout').value = initialFormData.about;
                 document.getElementById('pinterestPronouns').value = initialFormData.pronouns;
                 document.getElementById('pinterestWebsite').value = initialFormData.website;
-                document.getElementById('pinterestUsername').value = initialFormData.username;
                 document.getElementById('pinterestCity').value = initialFormData.city;
                 document.getElementById('pinterestCountry').value = initialFormData.country;
-                if (previewLabel) previewLabel.textContent = initialFormData.username || 'username';
             });
         }
 
@@ -779,7 +753,6 @@ if (!is_array($avatarsList)) $avatarsList = [];
                     bio: (document.getElementById('pinterestAbout').value || '').trim(),
                     pronouns: (document.getElementById('pinterestPronouns').value || '').trim(),
                     website: (document.getElementById('pinterestWebsite').value || '').trim(),
-                    username: (document.getElementById('pinterestUsername').value || '').trim(),
                     city: (document.getElementById('pinterestCity').value || '').trim(),
                     country: (document.getElementById('pinterestCountry').value || '').trim(),
                     avatar: selectedAvatarFile
@@ -899,10 +872,6 @@ if (!is_array($avatarsList)) $avatarsList = [];
                         hydrateAccountManagement(u);
                         if (u.name && !document.getElementById('pinterestName').value) {
                             document.getElementById('pinterestName').value = u.name;
-                        }
-                        if (u.username && !document.getElementById('pinterestUsername').value) {
-                            document.getElementById('pinterestUsername').value = u.username;
-                            if (previewLabel) previewLabel.textContent = u.username;
                         }
                         if (u.pronouns && !document.getElementById('pinterestPronouns').value) {
                             document.getElementById('pinterestPronouns').value = u.pronouns;

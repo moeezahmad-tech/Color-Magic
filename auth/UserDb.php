@@ -98,11 +98,14 @@ class UserDb {
             google_id VARCHAR(100) NULL,
             email VARCHAR(255) NOT NULL UNIQUE,
             name VARCHAR(255) NULL,
+            username VARCHAR(30) NULL,
+            pronouns VARCHAR(100) NULL,
             picture VARCHAR(500) NULL,
             avatar VARCHAR(100) DEFAULT '1.webp',
             city VARCHAR(100) NULL,
             country VARCHAR(100) NULL,
             bio TEXT NULL,
+            website VARCHAR(500) NULL,
             role VARCHAR(50) DEFAULT 'user',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             last_login TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -202,7 +205,7 @@ class UserDb {
     }
 
     /**
-     * Update user profile information (name, username, pronouns, avatar, city, country, bio, website)
+     * Update user profile information (name, pronouns, avatar, city, country, bio, website)
      * @param string $email
      * @param array $profileData
      * @return array|null
@@ -215,7 +218,6 @@ class UserDb {
         if (!$user) return null;
 
         $name = isset($profileData['name']) ? trim((string)$profileData['name']) : $user['name'];
-        $username = isset($profileData['username']) ? trim((string)$profileData['username']) : ($user['username'] ?? null);
         $pronouns = isset($profileData['pronouns']) ? trim((string)$profileData['pronouns']) : ($user['pronouns'] ?? null);
         $avatar = isset($profileData['avatar']) ? trim((string)$profileData['avatar']) : $user['avatar'];
         $city = isset($profileData['city']) ? trim((string)$profileData['city']) : $user['city'];
@@ -229,10 +231,9 @@ class UserDb {
         }
 
         try {
-            $stmt = $pdo->prepare("UPDATE users SET name = :name, username = :username, pronouns = :pronouns, avatar = :avatar, city = :city, country = :country, bio = :bio, website = :website WHERE email = :email");
+            $stmt = $pdo->prepare("UPDATE users SET name = :name, pronouns = :pronouns, avatar = :avatar, city = :city, country = :country, bio = :bio, website = :website WHERE email = :email");
             $stmt->execute([
                 ':name'     => $name,
-                ':username' => $username,
                 ':pronouns' => $pronouns,
                 ':avatar'   => $avatar,
                 ':city'     => $city,

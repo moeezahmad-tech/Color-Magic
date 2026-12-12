@@ -16,6 +16,12 @@ if (in_array($canonicalToolPath, ['/rgb-to-hex', '/contrast-checker'], true) && 
 }
 $path = trim($uriPath, '/');
 
+if (preg_match('#^@[^/]+$#', $path)) {
+    http_response_code(301);
+    header('Location: /');
+    exit;
+}
+
 if (preg_match('#^admin(?:/.*)?$#i', $path)) {
     http_response_code(301);
     header('Location: /profile/');
