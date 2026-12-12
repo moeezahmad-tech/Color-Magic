@@ -1,6 +1,9 @@
 Options -MultiViews -Indexes
 RewriteEngine On
 
+# Retire legacy admin URLs after the production dashboard removal.
+RewriteRule ^admin(/.*)?$ /profile/ [R=301,L,NC]
+
 # ── PASS AUTHORIZATION HEADER TO PHP (FASTCGI / APACHE) ───────────────────────
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 <IfModule mod_rewrite.c>

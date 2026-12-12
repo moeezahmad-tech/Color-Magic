@@ -16,6 +16,12 @@ if (in_array($canonicalToolPath, ['/rgb-to-hex', '/contrast-checker'], true) && 
 }
 $path = trim($uriPath, '/');
 
+if (preg_match('#^admin(?:/.*)?$#i', $path)) {
+    http_response_code(301);
+    header('Location: /profile/');
+    exit;
+}
+
 if (strcasecmp($path, 'verify-human') === 0) {
     http_response_code(301);
     header('Location: /');
@@ -138,29 +144,8 @@ if (isset($authRoutes[$path]) || isset($authRoutes[$cleanPath])) {
     dispatch($authRoutes[$path] ?? $authRoutes[$cleanPath]);
 }
 
-// 6.5 Admin Routes (support extensionless and .php)
-$adminRoutes = [
-    'admin'           => __DIR__ . '/admin/index.php',
-    'admin/colors'    => __DIR__ . '/admin/colors.php',
-    'admin/palettes'  => __DIR__ . '/admin/palettes.php',
-    'admin/gradients' => __DIR__ . '/admin/gradients.php',
-];
-if (isset($adminRoutes[$path]) || isset($adminRoutes[$cleanPath])) {
-    $target = $adminRoutes[$path] ?? $adminRoutes[$cleanPath];
-    if (file_exists($target)) {
-        dispatch($target);
-    }
-}
-if (preg_match('#^admin/([a-zA-Z0-9_-]+)(\.php)?$#', $path, $matches)) {
-    $target = __DIR__ . '/admin/' . $matches[1] . '.php';
-    if (file_exists($target)) {
-        dispatch($target);
-    }
-}
-
 // 7. Static Pages (support both extensionless and .php)
 $staticPages = [
-    'admin'              => __DIR__ . '/admin/index.php',
     'palettes'           => __DIR__ . '/pages/palettes/palettes.php',
     'gradients'          => __DIR__ . '/pages/gradients/gradients.php',
     'generate-palette'   => __DIR__ . '/pages/tools/generate-palette.php',

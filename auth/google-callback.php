@@ -110,7 +110,7 @@ if (isset($_GET['code'])) {
             if (!empty($returnTarget) && strpos($returnTarget, '://') === false && strpos($returnTarget, '//') !== 0) {
                 $redirectUrl = htmlspecialchars($base . '/' . ltrim($returnTarget, '/'), ENT_QUOTES, 'UTF-8');
             } else {
-                $redirectUrl = htmlspecialchars($base . ($isAdmin ? '/admin' : '/'), ENT_QUOTES, 'UTF-8');
+                $redirectUrl = htmlspecialchars($base . '/profile/', ENT_QUOTES, 'UTF-8');
             }
             ?>
             <!DOCTYPE html>
