@@ -92,7 +92,11 @@ $navName = $navUser['name'] ?? 'User';
                         </a>
                         <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
                         <p class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Community</p>
-                        <div class="grid grid-cols-2 gap-1 px-1">
+                        <div class="grid grid-cols-3 gap-1 px-1">
+                            <a href="https://www.facebook.com/colormagic.techkreative/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 transition-colors">
+                                <i class="bi bi-facebook text-blue-600 text-xs"></i>
+                                <span>Facebook</span>
+                            </a>
                             <a href="https://www.instagram.com/colormagic.techkreative/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-pink-600 transition-colors">
                                 <i class="bi bi-instagram text-pink-500 text-xs"></i>
                                 <span>Instagram</span>

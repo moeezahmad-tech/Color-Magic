@@ -93,6 +93,14 @@
                 </h3>
                 <ul class="space-y-2.5">
                     <li>
+                        <a href="https://www.facebook.com/colormagic.techkreative/" target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600 transition-colors group">
+                            <i class="bi bi-facebook text-base text-blue-600 group-hover:scale-110 transition-transform"></i>
+                            <span>Facebook</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="https://www.instagram.com/colormagic.techkreative/" target="_blank"
                             rel="noopener noreferrer"
                             class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-pink-600 transition-colors group">
@@ -151,6 +159,11 @@
                     class="text-slate-500 hover:text-primary transition-colors"
                     aria-label="Color Magic Home" title="Home">
                     <i class="bi bi-house-door text-lg"></i>
+                </a>
+                <a href="https://www.facebook.com/colormagic.techkreative/" target="_blank" rel="noopener noreferrer"
+                    class="text-slate-500 hover:text-blue-600 transition-colors"
+                    aria-label="Follow Color Magic on Facebook" title="Facebook">
+                    <i class="bi bi-facebook text-lg"></i>
                 </a>
                 <a href="https://www.instagram.com/colormagic.techkreative/" target="_blank" rel="noopener noreferrer"
                     class="text-slate-500 hover:text-pink-600 transition-colors"

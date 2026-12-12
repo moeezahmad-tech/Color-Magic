@@ -225,10 +225,15 @@
                     <div class="text-xs font-bold uppercase tracking-widest text-pink-400 mb-2">Developed By TechKreative</div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Join Our Creative Journey</h2>
                     <p class="text-slate-400 text-sm sm:text-base max-w-xl">
-                        Follow Color Magic on Instagram and Pinterest for daily palette inspiration, or contribute directly to our open-source codebase on GitHub.
+                        Follow Color Magic on Facebook, Instagram, and Pinterest for daily palette inspiration, or contribute directly to our open-source codebase on GitHub.
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="https://www.facebook.com/colormagic.techkreative/" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+                        <i class="bi bi-facebook"></i>
+                        <span>Facebook</span>
+                    </a>
                     <a href="https://www.pinterest.com/colormagic_techkreative/" target="_blank" rel="noopener noreferrer"
                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">
                         <i class="bi bi-pinterest"></i>
